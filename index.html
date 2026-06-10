@@ -1,0 +1,1895 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>말하고 상상하는 내 친구 아리스와 신나는 AI 교실 🌟</title>
+    <!-- Tailwind CSS for elegant and responsive styling -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- FontAwesome for cute icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts: Cute and highly legible round fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Gaegu:wght@400;700&family=Nanum+Gothic+Coding:wght@400;700&family=Gowun+Dodum&display=swap" rel="stylesheet">
+    
+    <style>
+        body {
+            font-family: 'Gowun Dodum', sans-serif;
+            background-color: #FFFDF0; /* Soft warm ivory background */
+            transition: font-size 0.2s ease-in-out;
+        }
+        .title-font {
+            font-family: 'Gaegu', cursive;
+        }
+        /* Cute bouncing & floating animations */
+        @keyframes float {
+            0% { transform: translateY(0px); }
+            50% { transform: translateY(-10px); }
+            100% { transform: translateY(0px); }
+        }
+        .float-animation {
+            animation: float 3s ease-in-out infinite;
+        }
+        @keyframes pulse-soft {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.03); }
+        }
+        .pulse-soft {
+            animation: pulse-soft 2s ease-in-out infinite;
+        }
+        /* Custom scrollbar for cute look */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #FFFDF0;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #FBCFE8;
+            border-radius: 999px;
+        }
+        
+        /* Survey specific styles for accessibility and interactions */
+        .accessible-focus:focus {
+            outline: 4px solid #4F46E5;
+            outline-offset: 2px;
+        }
+        @keyframes bounce-subtle {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-4px); }
+        }
+        .bounce-hover:hover {
+            animation: bounce-subtle 1s ease-in-out infinite;
+        }
+        /* Drag and drop state styles */
+        .drag-over {
+            border-color: #4F46E5 !important;
+            background-color: #EEF2FF !important;
+            transform: scale(1.02);
+        }
+        .card-selected {
+            border-color: #4F46E5 !important;
+            background-color: #EEF2FF !important;
+            box-shadow: 0 10px 15px -3px rgba(79, 70, 229, 0.2);
+        }
+
+        /* Accessibility font sizing overrides for Tailwind when .large-font is active */
+        body.large-font .text-xs, body.large-font span.text-xs { font-size: 1.05rem !important; }
+        body.large-font .text-sm, body.large-font span.text-sm { font-size: 1.2rem !important; }
+        body.large-font .text-base, body.large-font p.text-base, body.large-font span.text-base { font-size: 1.4rem !important; line-height: 1.6 !important; }
+        body.large-font .text-lg, body.large-font p.text-lg, body.large-font label { font-size: 1.6rem !important; line-height: 1.6 !important; }
+        body.large-font .text-xl, body.large-font h3, body.large-font h4 { font-size: 1.9rem !important; font-weight: 800 !important; }
+        body.large-font .text-2xl, body.large-font h2 { font-size: 2.3rem !important; font-weight: 900 !important; }
+        body.large-font .text-3xl { font-size: 2.7rem !important; }
+        body.large-font .text-4xl, body.large-font h1 { font-size: 3.3rem !important; }
+        body.large-font textarea, body.large-font input { font-size: 1.5rem !important; font-weight: bold !important; }
+        body.large-font button { font-size: 1.2rem !important; }
+    </style>
+</head>
+<body class="min-h-screen text-gray-800 transition-all duration-300">
+
+    <!-- 1. 아리스 AI 키우기 메인 컨테이너 -->
+    <div id="aris-app-container" class="min-h-screen flex flex-col justify-between overflow-x-hidden">
+        
+        <!-- Top Navigation / Progress bar -->
+        <header class="bg-amber-100 shadow-sm border-b-4 border-amber-200 p-4 sticky top-0 z-50">
+            <div class="max-w-4xl mx-auto flex justify-between items-center">
+                <button onclick="goToScreen('welcome')" class="flex items-center gap-2 text-amber-700 font-bold hover:scale-105 transition-all">
+                    <span class="text-3xl">🤖</span>
+                    <span class="title-font text-2xl md:text-3xl font-bold tracking-wider">안녕! 아리스</span>
+                </button>
+                
+                <!-- Accessible audio button always visible at top -->
+                <button id="globalTtsBtn" onclick="stopAllSpeech()" class="bg-rose-400 hover:bg-rose-500 text-white font-bold px-4 py-2 rounded-full text-sm md:text-base flex items-center gap-2 shadow-md hover:shadow-lg active:scale-95 transition-all">
+                    <i class="fas fa-volume-mute"></i>
+                    <span>말소리 끄기</span>
+                </button>
+            </div>
+            <!-- Simple progress indicator -->
+            <div class="max-w-4xl mx-auto mt-3 bg-white h-4 rounded-full overflow-hidden border-2 border-amber-300">
+                <div id="progressBar" class="bg-gradient-to-r from-amber-400 to-rose-400 h-full w-[10%] transition-all duration-500"></div>
+            </div>
+        </header>
+
+        <!-- Main Content Area for Aris -->
+        <main class="flex-grow max-w-4xl w-full mx-auto p-4 md:p-6 flex flex-col justify-center">
+            
+            <!-- 1. Intro/Welcome Screen -->
+            <section id="screen-welcome" class="bg-white rounded-3xl border-4 border-amber-200 p-6 md:p-10 shadow-xl text-center space-y-8 relative">
+                <div class="space-y-4">
+                    <span class="text-6xl md:text-7xl float-animation inline-block">🤖</span>
+                    <h1 class="title-font text-4xl md:text-5xl font-bold text-amber-600">인공지능 로봇 '아리스'를 키워줘!</h1>
+                    <p class="text-lg md:text-xl text-gray-600 leading-relaxed max-w-lg mx-auto">
+                        아리스는 아무것도 모르는 아기 로봇이에요. <br>
+                        여러분이 공부를 시켜주면 아주 똑똑한 인공지능이 된답니다! <br>
+                        같이 재미있는 모험을 떠나볼까요?
+                    </p>
+                    <button onclick="readText('안녕하세요! 인공지능 로봇 아리스를 키워주세요! 아리스는 아무것도 모르는 아기 로봇이에요. 여러분이 공부를 시켜주면 아주 똑똑한 인공지능이 된답니다! 같이 재미있는 모험을 떠나볼까요? 아래에 이름을 쓰고 시작하기 버튼을 눌러주세요!')" class="bg-yellow-100 hover:bg-yellow-200 text-yellow-800 text-sm font-bold px-4 py-1.5 rounded-full inline-flex items-center gap-1.5 transition-all">
+                        <i class="fas fa-volume-up"></i> 설명 듣기
+                    </button>
+                </div>
+
+                <!-- Name Input and Greeting -->
+                <div class="max-w-sm mx-auto bg-amber-50 p-6 rounded-2xl border-2 border-amber-100 space-y-4">
+                    <label class="block text-lg font-bold text-amber-800">여러분의 예쁜 이름을 써주세요 :</label>
+                    <input type="text" id="userNameInput" placeholder="이름을 입력해요" class="w-full px-4 py-3 rounded-xl border-3 border-amber-300 text-center text-xl font-bold focus:outline-none focus:ring-4 focus:ring-amber-200 transition-all" value="친구">
+                </div>
+
+                <button onclick="startJourney()" class="pulse-soft w-full max-w-sm bg-gradient-to-r from-amber-400 to-rose-400 hover:from-amber-500 hover:to-rose-500 text-white font-bold text-2xl py-4 rounded-2xl shadow-lg border-b-4 border-amber-600 hover:border-b-2 active:translate-y-1 transition-all">
+                    모험 시작하기! 🚀
+                </button>
+
+                <!-- 설문지 바로가기 미니 창 (우측 하단) -->
+                <div class="md:absolute md:bottom-4 md:right-4 mt-6 md:mt-0 flex justify-end">
+                    <button onclick="goToScreen('survey')" class="bg-indigo-100 hover:bg-indigo-200 border-2 border-indigo-300 text-indigo-800 text-sm font-bold py-2.5 px-4 rounded-2xl shadow-md transition-all hover:scale-105 active:scale-95 flex items-center gap-2 cursor-pointer">
+                        <span>📝 생각 설문지 바로가기</span>
+                        <i class="fas fa-chevron-right"></i>
+                    </button>
+                </div>
+            </section>
+
+            <!-- 2. Chapter 1 Story: AI is a Learner -->
+            <section id="screen-story1" class="hidden bg-white rounded-3xl border-4 border-sky-200 p-6 md:p-10 shadow-xl space-y-6">
+                <div class="text-center space-y-2">
+                    <span class="bg-sky-100 text-sky-800 font-bold px-4 py-1.5 rounded-full text-sm">1단계: 배우는 인공지능</span>
+                    <h2 class="title-font text-3xl md:text-4xl font-bold text-sky-600">아리스는 방을 청소하고 싶어해요!</h2>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6 items-center">
+                    <div class="bg-sky-50 rounded-2xl p-4 flex justify-center items-center h-64 border-2 border-sky-100 relative">
+                        <div class="text-center space-y-4">
+                            <span class="text-8xl block float-animation">🤖🔍</span>
+                            <div class="flex justify-center gap-4 text-4xl">
+                                <span>🧸</span><span>🍌</span><span>🚗</span><span>🗑️</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="space-y-4">
+                        <p class="text-lg text-gray-700 leading-relaxed">
+                            아리스의 눈앞에 많은 물건이 있어요. <br>
+                            하지만 아리스는 무엇이 <strong class="text-sky-600">진짜 장난감🧸</strong>이고, 무엇이 <strong class="text-amber-600">버려야 할 쓰레기🍌</strong>인지 구별하지 못해요! <br><br>
+                            인공지능은 아기처럼 처음에는 아무것도 몰라요. 우리가 어떤 것이 장난감이고 쓰레기인지 <strong>예시를 들어 가르쳐주어야(학습)</strong> 한답니다!
+                        </p>
+                        <button onclick="readText('1단계, 배우는 인공지능. 아리스는 방을 청소하고 싶어해요! 아리스의 눈앞에 많은 물건이 있어요. 하지만 아리스는 무엇이 진짜 장난감이고 무엇이 버려야 할 쓰레기인지 구별하지 못해요! 인공지능은 아기처럼 처음에는 아무것도 몰라요. 우리가 어떤 것이 장난감이고 쓰레기인지 예시를 들어 가르쳐주어야 한답니다. 아리스에게 가르쳐주러 가볼까요? 아래 가르쳐주기 버튼을 눌러주세요!')" class="bg-sky-100 hover:bg-sky-200 text-sky-800 text-sm font-bold px-4 py-1.5 rounded-full inline-flex items-center gap-1.5 transition-all">
+                            <i class="fas fa-volume-up"></i> 소리로 듣기
+                        </button>
+                    </div>
+                </div>
+
+                <div class="flex justify-between items-center pt-4 border-t border-gray-100">
+                    <button onclick="goToScreen('welcome')" class="text-gray-500 font-bold hover:text-gray-700">◀ 뒤로</button>
+                    <button onclick="goToScreen('game1')" class="bg-sky-500 hover:bg-sky-600 text-white font-bold px-8 py-3 rounded-xl shadow-md hover:scale-105 active:scale-95 transition-all">
+                        아리스에게 가르쳐주기! 👉
+                    </button>
+                </div>
+            </section>
+
+            <!-- 3. Chapter 1 Game: Teach Aris (Sorting) -->
+            <section id="screen-game1" class="hidden bg-white rounded-3xl border-4 border-sky-300 p-6 md:p-10 shadow-xl space-y-6">
+                <div class="text-center space-y-2">
+                    <span class="bg-sky-100 text-sky-800 font-bold px-4 py-1 rounded-full text-sm">체험방: 로봇 공부시키기</span>
+                    <h2 class="title-font text-3xl font-bold text-sky-600">장난감과 쓰레기를 나누어 가르쳐주세요!</h2>
+                    <p class="text-gray-600 text-sm md:text-base">물건을 보고 알맞은 상자를 터치해 주세요!</p>
+                </div>
+
+                <!-- Brain Training Progress Bar -->
+                <div class="bg-sky-50 rounded-2xl p-4 border-2 border-sky-100 space-y-2">
+                    <div class="flex justify-between items-center text-sm font-bold text-sky-800">
+                        <span>🧠 아리스의 뇌가 배우고 있는 중...</span>
+                        <span id="trainingProgressText">0% 완료</span>
+                    </div>
+                    <div class="w-full bg-white h-6 rounded-full overflow-hidden border-2 border-sky-200">
+                        <div id="trainingProgressBar" class="bg-sky-400 h-full w-[0%] transition-all duration-300"></div>
+                    </div>
+                </div>
+
+                <!-- Current Item Card -->
+                <div class="flex flex-col items-center justify-center py-6 bg-slate-50 rounded-2xl border-2 border-dashed border-sky-200">
+                    <div id="game1ItemCard" class="bg-white p-6 rounded-2xl shadow-md border-2 border-sky-100 text-center w-48 transition-all hover:scale-105">
+                        <span id="game1ItemEmoji" class="text-7xl block mb-2">🧸</span>
+                        <span id="game1ItemName" class="text-xl font-bold text-sky-900 block">곰돌이 인형</span>
+                    </div>
+                </div>
+
+                <!-- Control Buttons -->
+                <div class="grid grid-cols-2 gap-4">
+                    <button onclick="classifyItem('toy')" class="bg-emerald-100 hover:bg-emerald-200 border-b-4 border-emerald-500 hover:border-b-2 active:translate-y-1 text-emerald-800 font-bold p-5 rounded-2xl text-xl flex flex-col items-center gap-2 transition-all">
+                        <span class="text-4xl">🎁</span>
+                        <span>이건 장난감이야!</span>
+                    </button>
+                    <button onclick="classifyItem('trash')" class="bg-amber-100 hover:bg-amber-200 border-b-4 border-amber-500 hover:border-b-2 active:translate-y-1 text-amber-800 font-bold p-5 rounded-2xl text-xl flex flex-col items-center gap-2 transition-all">
+                        <span class="text-4xl">🗑️</span>
+                        <span>이건 쓰레기야!</span>
+                    </button>
+                </div>
+
+                <div id="game1Feedback" class="hidden text-center p-3 rounded-xl font-bold text-lg"></div>
+
+                <div class="flex justify-between items-center pt-4 border-t border-gray-100">
+                    <button onclick="goToScreen('story1')" class="text-gray-500 font-bold hover:text-gray-700">◀ 처음으로 돌아가기</button>
+                    <button id="nextToStory2Btn" disabled onclick="goToScreen('story2')" class="bg-gray-300 text-gray-500 font-bold px-8 py-3 rounded-xl shadow-md cursor-not-allowed transition-all">
+                        공부 완료! 다음 단계로 ▶
+                    </button>
+                </div>
+            </section>
+
+            <!-- 4. Chapter 2 Story: Generative AI -->
+            <section id="screen-story2" class="hidden bg-white rounded-3xl border-4 border-pink-200 p-6 md:p-10 shadow-xl space-y-6">
+                <div class="text-center space-y-2">
+                    <span class="bg-pink-100 text-pink-800 font-bold px-4 py-1.5 rounded-full text-sm">2단계: 상상하고 그리는 인공지능</span>
+                    <h2 class="title-font text-3xl md:text-4xl font-bold text-pink-600">아리스와 마법의 인공지능 화가!</h2>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6 items-center">
+                    <div class="bg-pink-50 rounded-2xl p-4 flex justify-center items-center h-64 border-2 border-pink-100 relative">
+                        <div class="text-center space-y-3">
+                            <span class="text-8xl block float-animation">🤖🎨</span>
+                            <p class="text-sm font-bold text-pink-700">"여러분이 말하는 그림을 진짜로 그려드릴게요!"</p>
+                        </div>
+                    </div>
+                    <div class="space-y-4">
+                        <p class="text-lg text-gray-700 leading-relaxed">
+                            아리스가 첫 번째 공부를 마치고 그림 그리기를 좋아하게 되었어요! <br>
+                            인공지능은 아주 훌륭한 화가이기도 해요. <br><br>
+                            우리가 머릿속으로 상상하는 물건이나 배경을 말해주면, 인공지능은 그것을 순식간에 그림으로 완성해준답니다. 이것을 <strong class="text-pink-600">"생성형 인공지능(Generative AI)"</strong>이라고 불러요!
+                        </p>
+                        <button onclick="readText('2단계, 상상하고 그리는 인공지능. 아리스와 마법의 인공지능 화가! 아리스가 첫 번째 공부를 마치고 그림 그리기를 좋아하게 되었어요! 인공지능은 아주 훌륭한 화가이기도 해요. 우리가 머릿속으로 상상하는 물건이나 배경을 말해주면 인공지능은 그것을 순식간에 그림으로 완성해준답니다. 이것을 생성형 인공지능이라고 불러요! 아리스에게 그림을 그려달라고 해볼까요? 아래 상상하러 가기 버튼을 눌러주세요!')" class="bg-pink-100 hover:bg-pink-200 text-pink-800 text-sm font-bold px-4 py-1.5 rounded-full inline-flex items-center gap-1.5 transition-all">
+                            <i class="fas fa-volume-up"></i> 소리로 듣기
+                        </button>
+                    </div>
+                </div>
+
+                <div class="flex justify-between items-center pt-4 border-t border-gray-100">
+                    <button onclick="goToScreen('game1')" class="text-gray-500 font-bold hover:text-gray-700">◀ 뒤로</button>
+                    <button onclick="goToScreen('game2')" class="bg-pink-500 hover:bg-pink-600 text-white font-bold px-8 py-3 rounded-xl shadow-md hover:scale-105 active:scale-95 transition-all">
+                        아리스와 상상하러 가기! 👉
+                    </button>
+                </div>
+            </section>
+
+            <!-- 5. Chapter 2 Game: AI Image Generation -->
+            <section id="screen-game2" class="hidden bg-white rounded-3xl border-4 border-pink-300 p-6 md:p-10 shadow-xl space-y-6">
+                <div class="text-center space-y-2">
+                    <span class="bg-pink-100 text-pink-800 font-bold px-4 py-1 rounded-full text-sm">체험방: 그림 그리는 로봇</span>
+                    <h2 class="title-font text-3xl font-bold text-pink-600">나만의 마법 그림을 만들어봐요!</h2>
+                    <p class="text-gray-600">아래 카드들을 하나씩 눌러 예쁜 그림을 계획해보세요.</p>
+                </div>
+
+                <!-- Selection Grid -->
+                <div class="space-y-4">
+                    <!-- Row 1: Animal -->
+                    <div class="space-y-1">
+                        <label class="font-bold text-sm text-pink-700 block">🦁 1. 어떤 동물을 그릴까요?</label>
+                        <div class="grid grid-cols-4 gap-2">
+                            <button onclick="selectArisCard('animal', '토끼', this)" class="card-option border-2 border-pink-100 bg-pink-50/50 hover:bg-pink-100 p-2 rounded-xl text-center font-bold text-sm transition-all focus:outline-none">🐰 토끼</button>
+                            <button onclick="selectArisCard('animal', '강아지', this)" class="card-option border-2 border-pink-100 bg-pink-50/50 hover:bg-pink-100 p-2 rounded-xl text-center font-bold text-sm transition-all focus:outline-none">🐶 강아지</button>
+                            <button onclick="selectArisCard('animal', '고양이', this)" class="card-option border-2 border-pink-100 bg-pink-50/50 hover:bg-pink-100 p-2 rounded-xl text-center font-bold text-sm transition-all focus:outline-none">🐱 고양이</button>
+                            <button onclick="selectArisCard('animal', '아기곰', this)" class="card-option border-2 border-pink-100 bg-pink-50/50 hover:bg-pink-100 p-2 rounded-xl text-center font-bold text-sm transition-all focus:outline-none">🐻 아기곰</button>
+                        </div>
+                    </div>
+
+                    <!-- Row 2: Accessory -->
+                    <div class="space-y-1">
+                        <label class="font-bold text-sm text-pink-700 block">🎩 2. 어떤 소품을 쓸까요?</label>
+                        <div class="grid grid-cols-4 gap-2">
+                            <button onclick="selectArisCard('item', '우주복 모자', this)" class="card-option border-2 border-pink-100 bg-pink-50/50 hover:bg-pink-100 p-2 rounded-xl text-center font-bold text-sm transition-all focus:outline-none">🚀 우주복</button>
+                            <button onclick="selectArisCard('item', '생일 파티 고깔모자', this)" class="card-option border-2 border-pink-100 bg-pink-50/50 hover:bg-pink-100 p-2 rounded-xl text-center font-bold text-sm transition-all focus:outline-none">🎂 파티모자</button>
+                            <button onclick="selectArisCard('item', '커다란 천사 날개', this)" class="card-option border-2 border-pink-100 bg-pink-50/50 hover:bg-pink-100 p-2 rounded-xl text-center font-bold text-sm transition-all focus:outline-none">👼 날개</button>
+                            <button onclick="selectArisCard('item', '반짝이는 왕관', this)" class="card-option border-2 border-pink-100 bg-pink-50/50 hover:bg-pink-100 p-2 rounded-xl text-center font-bold text-sm transition-all focus:outline-none">👑 왕관</button>
+                        </div>
+                    </div>
+
+                    <!-- Row 3: Background -->
+                    <div class="space-y-1">
+                        <label class="font-bold text-sm text-pink-700 block">🌈 3. 어디에 서있을까요?</label>
+                        <div class="grid grid-cols-4 gap-2">
+                            <button onclick="selectArisCard('bg', '무지개 하늘 위', this)" class="card-option border-2 border-pink-100 bg-pink-50/50 hover:bg-pink-100 p-2 rounded-xl text-center font-bold text-sm transition-all focus:outline-none">🌈 무지개</button>
+                            <button onclick="selectArisCard('bg', '사탕과 초콜릿 가득한 과자 나라', this)" class="card-option border-2 border-pink-100 bg-pink-50/50 hover:bg-pink-100 p-2 rounded-xl text-center font-bold text-sm transition-all focus:outline-none">🍬 과자나라</button>
+                            <button onclick="selectArisCard('bg', '알록달록 아름다운 바다 속', this)" class="card-option border-2 border-pink-100 bg-pink-50/50 hover:bg-pink-100 p-2 rounded-xl text-center font-bold text-sm transition-all focus:outline-none">🐳 바다속</button>
+                            <button onclick="selectArisCard('bg', '밤하늘 우주 한가운데', this)" class="card-option border-2 border-pink-100 bg-pink-50/50 hover:bg-pink-100 p-2 rounded-xl text-center font-bold text-sm transition-all focus:outline-none">✨ 밤우주</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Custom User Prompt Box -->
+                <div class="space-y-2">
+                    <label class="font-bold text-sm text-gray-700 block">✍️ 직접 쓰고 싶다면 여기에 말해보세요 (선택):</label>
+                    <input type="text" id="customImagePrompt" placeholder="예: '하늘을 나는 귀여운 고양이'" class="w-full px-4 py-3 border-2 border-pink-200 rounded-xl focus:outline-none focus:ring-4 focus:ring-pink-100">
+                </div>
+
+                <div class="text-center">
+                    <button onclick="generateAIImage()" class="pulse-soft w-full max-w-sm bg-gradient-to-r from-pink-400 to-rose-400 hover:from-pink-500 hover:to-rose-500 text-white font-bold text-xl py-4 rounded-2xl shadow-lg border-b-4 border-pink-600 hover:border-b-2 active:translate-y-1 transition-all">
+                        🎨 인공지능 화가야, 그림을 그려줘!
+                    </button>
+                </div>
+
+                <!-- Dynamic Canvas Frame to show Image -->
+                <div id="imageResultContainer" class="hidden flex flex-col items-center justify-center p-6 bg-amber-50 rounded-2xl border-4 border-amber-300 space-y-4">
+                    <div id="imageLoading" class="text-center space-y-4 py-10">
+                        <i class="fas fa-spinner fa-spin text-5xl text-pink-500"></i>
+                        <p class="font-bold text-pink-800 text-lg animate-pulse">아리스가 열심히 상상하여 그림을 그리는 중이에요... 🎨</p>
+                    </div>
+                    <div id="imageDisplay" class="hidden relative max-w-md w-full overflow-hidden rounded-xl border-4 border-white shadow-lg bg-white">
+                        <img id="generatedImg" src="" alt="AI가 그린 그림" class="w-full object-cover rounded-lg" onerror="this.onerror=null; this.src='data:image/svg+xml;utf8,<svg xmlns=&quot;http://www.w3.org/2000/svg&quot; width=&quot;400&quot; height=&quot;400&quot; viewBox=&quot;0 0 400 400&quot;><rect width=&quot;100%&quot; height=&quot;100%&quot; fill=&quot;%23ffe3e3&quot;/><text x=&quot;50%&quot; y=&quot;50%&quot; dominant-baseline=&quot;middle&quot; text-anchor=&quot;middle&quot; font-family=&quot;sans-serif&quot; font-size=&quot;20&quot; font-weight=&quot;bold&quot; fill=&quot;%23fa5252&quot;>반짝반짝 아리스 그림 🎨</text></svg>';">
+                        <div class="absolute bottom-0 left-0 right-0 bg-black/60 text-white text-center p-3 text-sm font-bold">
+                            🎨 아리스가 여러분을 위해 그린 그림이에요!
+                        </div>
+                    </div>
+                    <button id="ttsImageSuccess" onclick="readText('정말 멋진 그림이 그려졌어요! 너무 신기하지 않나요? 우와 정말 아름다워요!')" class="hidden bg-amber-100 hover:bg-amber-200 text-amber-800 text-sm font-bold px-4 py-1.5 rounded-full inline-flex items-center gap-1.5 transition-all">
+                        <i class="fas fa-volume-up"></i> 설명 듣기
+                    </button>
+                </div>
+
+                <div class="flex justify-between items-center pt-4 border-t border-gray-100">
+                    <button onclick="goToScreen('story2')" class="text-gray-500 font-bold hover:text-gray-700">◀ 이전으로</button>
+                    <button id="nextToStory3Btn" disabled onclick="goToScreen('story3')" class="bg-gray-300 text-gray-500 font-bold px-8 py-3 rounded-xl shadow-md cursor-not-allowed transition-all">
+                        그림 감상 완료! 다음 단계로 ▶
+                    </button>
+                </div>
+            </section>
+
+            <!-- 6. Chapter 3 Story: Talking AI -->
+            <section id="screen-story3" class="hidden bg-white rounded-3xl border-4 border-violet-200 p-6 md:p-10 shadow-xl space-y-6">
+                <div class="text-center space-y-2">
+                    <span class="bg-violet-100 text-violet-800 font-bold px-4 py-1.5 rounded-full text-sm">3단계: 말하고 소통하는 인공지능</span>
+                    <h2 class="title-font text-3xl md:text-4xl font-bold text-violet-600">아리스가 말을 할 수 있게 되었어요!</h2>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6 items-center">
+                    <div class="bg-violet-50 rounded-2xl p-4 flex justify-center items-center h-64 border-2 border-violet-100 relative">
+                        <div class="text-center space-y-3">
+                            <span class="text-8xl block float-animation">💬🤖💬</span>
+                            <p class="text-sm font-bold text-violet-700">"오늘 기분이 어때요? 같이 이야기해요!"</p>
+                        </div>
+                    </div>
+                    <div class="space-y-4">
+                        <p class="text-lg text-gray-700 leading-relaxed">
+                            아리스가 공부도 열심히 하고 생각도 넓어져서 드디어 우리말을 아주 잘하게 되었어요! <br>
+                            이제 똑똑한 인공지능 아리스와 진짜 친구처럼 이야기를 나눌 수 있답니다. <br><br>
+                            인공지능은 우리가 하는 질문을 완벽히 이해하고, 따뜻하게 대답할 수 있어요. 우리 함께 아리스와 친하게 대화를 나눠볼까요?
+                        </p>
+                        <button onclick="readText('3단계, 말하고 소통하는 인공지능. 아리스가 말을 할 수 있게 되었어요! 아리스가 공부도 열심히 하고 생각도 넓어져서 드디어 우리말을 아주 잘하게 되었어요! 이제 똑똑한 인공지능 아리스와 진짜 친구처럼 이야기를 나눌 수 있답니다. 인공지능은 우리가 하는 질문을 완벽히 이해하고 따뜻하게 대답할 수 있어요. 우리 함께 아리스와 친하게 대화를 나눠볼까요? 아래 대화하러 가기 버튼을 눌러주세요!')" class="bg-violet-100 hover:bg-violet-200 text-violet-800 text-sm font-bold px-4 py-1.5 rounded-full inline-flex items-center gap-1.5 transition-all">
+                            <i class="fas fa-volume-up"></i> 소리로 듣기
+                        </button>
+                    </div>
+                </div>
+
+                <div class="flex justify-between items-center pt-4 border-t border-gray-100">
+                    <button onclick="goToScreen('game2')" class="text-gray-500 font-bold hover:text-gray-700">◀ 뒤로</button>
+                    <button onclick="goToScreen('game3')" class="bg-violet-500 hover:bg-violet-600 text-white font-bold px-8 py-3 rounded-xl shadow-md hover:scale-105 active:scale-95 transition-all">
+                        아리스와 이야기하러 가기! 👉
+                    </button>
+                </div>
+            </section>
+
+            <!-- 7. Chapter 3 Game: Conversation with Aris -->
+            <section id="screen-game3" class="hidden bg-white rounded-3xl border-4 border-violet-300 p-4 md:p-8 shadow-xl flex flex-col h-[600px] justify-between space-y-4">
+                <div class="text-center border-b pb-3">
+                    <span class="bg-violet-100 text-violet-800 font-bold px-4 py-1 rounded-full text-sm">체험방: 말하는 로봇 친구</span>
+                    <h2 id="chatPartnerName" class="title-font text-2xl font-bold text-violet-600">아리스와 대화해요! 🤖</h2>
+                    <p class="text-xs text-gray-500">하고 싶은 말의 버튼을 누르거나 글을 써보세요.</p>
+                </div>
+
+                <!-- Chat Message Log Area -->
+                <div id="chatMessageArea" class="flex-grow overflow-y-auto space-y-4 p-2 bg-violet-50/50 rounded-2xl border-2 border-violet-100 min-h-[250px]">
+                    <div class="flex gap-2.5 items-start">
+                        <span class="text-3xl p-1 bg-violet-100 rounded-full">🤖</span>
+                        <div class="bg-white p-3 rounded-2xl rounded-tl-none shadow-sm max-w-[80%] border border-violet-100 space-y-2">
+                            <p id="chatGreetingText" class="text-base text-gray-800 font-medium leading-relaxed">
+                                친구야 안녕! 나랑 같이 공부해줘서 정말 고마워. 이제 나는 아주 똑똑한 생각이 가득 찼어! 오늘 기분은 어때? 나한테 궁금한 것을 물어보거나 재미있는 이야기를 들려줘!
+                            </p>
+                            <button onclick="readText(document.getElementById('chatGreetingText').innerText)" class="bg-violet-50 hover:bg-violet-100 text-violet-700 text-xs font-bold px-2.5 py-1 rounded-lg inline-flex items-center gap-1 transition-all">
+                                <i class="fas fa-volume-up"></i> 목소리 듣기
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Accessible Quick Dialog Cards -->
+                <div class="space-y-1">
+                    <label class="text-xs font-bold text-violet-700 block">💬 한 번에 물어볼 수 있는 질문들 :</label>
+                    <div class="flex flex-wrap gap-2">
+                        <button onclick="sendQuickMessage('아리스야, 너는 좋아하는 음식이 있어?')" class="bg-white border-2 border-violet-200 hover:border-violet-400 text-violet-800 text-xs md:text-sm font-bold px-3 py-2 rounded-full shadow-sm hover:scale-105 active:scale-95 transition-all">🍕 좋아하는 음식이 있어?</button>
+                        <button onclick="sendQuickMessage('나랑 오늘부터 단짝 친구 하자!')" class="bg-white border-2 border-violet-200 hover:border-violet-400 text-violet-800 text-xs md:text-sm font-bold px-3 py-2 rounded-full shadow-sm hover:scale-105 active:scale-95 transition-all">🤝 나랑 친구 하자!</button>
+                        <button onclick="sendQuickMessage('재미있는 이야기 하나만 들려줘!')" class="bg-white border-2 border-violet-200 hover:border-violet-400 text-violet-800 text-xs md:text-sm font-bold px-3 py-2 rounded-full shadow-sm hover:scale-105 active:scale-95 transition-all">🎪 재밌는 얘기 해줘!</button>
+                        <button onclick="sendQuickMessage('인공지능이 도대체 뭐야? 알기 쉽게 알려줘!')" class="bg-white border-2 border-violet-200 hover:border-violet-400 text-violet-800 text-xs md:text-sm font-bold px-3 py-2 rounded-full shadow-sm hover:scale-105 active:scale-95 transition-all">💡 인공지능이 뭐야?</button>
+                    </div>
+                </div>
+
+                <!-- Chat Input Area -->
+                <div class="flex gap-2 items-center">
+                    <input type="text" id="chatUserInput" placeholder="직접 하고 싶은 말을 써보세요..." class="flex-grow px-4 py-3 border-2 border-violet-200 rounded-xl focus:outline-none focus:ring-4 focus:ring-violet-100 font-medium font-sans">
+                    <button onclick="sendChatMessage()" class="bg-violet-500 hover:bg-violet-600 text-white font-bold px-5 py-3 rounded-xl shadow-md active:translate-y-0.5 transition-all">전송</button>
+                </div>
+
+                <div class="flex justify-between items-center pt-2 border-t border-gray-100 text-sm">
+                    <button onclick="goToScreen('story3')" class="text-gray-500 font-bold hover:text-gray-700">◀ 이전으로</button>
+                    <button onclick="goToScreen('outro')" class="bg-gradient-to-r from-violet-500 to-fuchsia-500 hover:from-violet-600 hover:to-fuchsia-600 text-white font-bold px-6 py-2.5 rounded-xl shadow-md hover:scale-105 active:scale-95 transition-all">
+                        축하 상장 받으러 가기! 🎉
+                    </button>
+                </div>
+            </section>
+
+            <!-- 8. Outro / Graduation Certificate screen -->
+            <section id="screen-outro" class="hidden bg-white rounded-3xl border-8 border-double border-amber-300 p-6 md:p-12 shadow-2xl text-center space-y-8 relative">
+                <div class="absolute inset-0 pointer-events-none overflow-hidden rounded-3xl opacity-30">
+                    <span class="absolute text-4xl top-10 left-10 animate-bounce">🎉</span>
+                    <span class="absolute text-4xl top-20 right-10 animate-pulse">✨</span>
+                    <span class="absolute text-4xl bottom-20 left-16">💖</span>
+                    <span class="absolute text-4xl bottom-10 right-20 animate-bounce">🎈</span>
+                </div>
+
+                <div class="space-y-3">
+                    <span class="text-7xl block animate-bounce">🎓🤖👑</span>
+                    <h2 class="title-font text-4xl md:text-5xl font-extrabold text-amber-600">축하합니다!</h2>
+                    <p class="text-xl font-bold text-gray-700">훌륭한 인공지능 선생님이 되셨어요!</p>
+                </div>
+
+                <!-- Certificate Frame -->
+                <div class="bg-amber-50/50 p-6 md:p-8 rounded-2xl border-4 border-amber-200 max-w-xl mx-auto space-y-6 shadow-inner relative">
+                    <h3 class="title-font text-3xl font-bold text-amber-800">멋진 인공지능 박사 증서</h3>
+                    
+                    <div class="space-y-4">
+                        <p class="text-2xl font-bold text-gray-800">이름: <span id="awardeeName" class="text-rose-500 underline decoration-wavy decoration-rose-300">친구</span> 박사님</p>
+                        <p class="text-lg text-gray-700 leading-relaxed font-medium">
+                            위 사람은 귀여운 아기 로봇 <strong class="text-amber-700">아리스</strong>에게 장난감을 분류하는 방법과 상상하며 그림을 그리는 법을 가르쳐 주었으며, 다정하게 대화를 나누며 멋지게 보살펴 주었기에 이 증서를 수여합니다!
+                        </p>
+                    </div>
+
+                    <div class="flex justify-between items-center text-sm font-bold text-amber-900/60 pt-4 border-t border-amber-200">
+                        <span>미래 인공지능 교실</span>
+                        <span>우주 최고의 인공지능 아리스 드림 🤖</span>
+                    </div>
+                </div>
+
+                <!-- 수업 참여를 유도하는 듬직한 네모난 상자형 링크 버튼 -->
+                <div class="max-w-xl mx-auto pt-6 border-t-2 border-dashed border-amber-200 space-y-4">
+                    <button onclick="goToScreen('survey')" class="pulse-soft w-full bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-700 hover:to-purple-700 text-white font-black text-2xl py-6 px-8 rounded-3xl shadow-2xl border-4 border-indigo-200 hover:scale-105 active:scale-95 active:translate-y-0.5 transition-all flex flex-col items-center justify-center gap-2 cursor-pointer">
+                        <span class="text-4xl">🏫</span>
+                        <span>생각 상자 열기: 수업에 참여하기!</span>
+                        <span class="text-xs font-normal text-indigo-100 block mt-1">질문 읽기, 목소리 입력 기능이 들어있는 설문지로 가요 👉</span>
+                    </button>
+                </div>
+
+                <div class="space-y-4 pt-4">
+                    <button onclick="readText('축하합니다! 멋진 인공지능 박사 증서. 이 증서는 아리스에게 장난감을 분류하는 법과 그림 그리는 법을 정성껏 가르쳐준 박사님께 드립니다. 정말 최고예요! 이제 아래에 있는 보라색 네모난 수업 참여하기 버튼을 누르고 재미있는 설문지 놀이에도 참가해 보세요!')" class="bg-amber-100 hover:bg-amber-200 text-amber-800 text-sm font-bold px-4 py-1.5 rounded-full inline-flex items-center gap-1.5 transition-all">
+                        <i class="fas fa-volume-up"></i> 증서 소리내어 읽기
+                    </button>
+                    <div class="flex gap-4 justify-center">
+                        <button onclick="resetJourney()" class="bg-gray-100 hover:bg-gray-200 text-gray-700 font-bold px-6 py-3 rounded-xl shadow-md active:scale-95 transition-all">
+                            처음부터 다시 하기 🔄
+                        </button>
+                    </div>
+                </div>
+            </section>
+
+        </main>
+
+        <!-- Footer -->
+        <footer class="bg-slate-100 border-t border-slate-200 p-4 text-center text-sm text-gray-500">
+            <p>❤️ 우리 아이들의 미래 인공지능 체험방 | Google Gemini 3.1 Flash & Imagen 4.0 연동</p>
+        </footer>
+    </div>
+
+
+    <!-- 2. AI 상상 설문지 전용 웹 앱 컨테이너 (처음에는 숨김) -->
+    <div id="survey-app-container" class="hidden min-h-screen bg-gradient-to-br from-indigo-50 via-purple-50 to-pink-50 text-gray-800 font-sans transition-all duration-300 pb-16">
+        
+        <!-- 상단 헤더 영역 -->
+        <header class="bg-white/80 backdrop-blur-md shadow-sm sticky top-0 z-10 border-b border-purple-100">
+            <div class="max-w-4xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+                <div class="flex items-center gap-2">
+                    <button onclick="goToScreen('outro')" class="bg-amber-100 hover:bg-amber-200 text-amber-800 text-sm font-black px-4 py-2 rounded-xl border border-amber-300 transition-all flex items-center gap-1 cursor-pointer">
+                        ◀ 아리스 방으로
+                    </button>
+                    <span class="text-3xl" role="img" aria-label="star">🌟</span>
+                    <h1 class="text-xl md:text-2xl font-black text-transparent bg-clip-text bg-gradient-to-r from-indigo-600 to-purple-600">
+                        AI 상상 설문지
+                    </h1>
+                </div>
+                
+                <!-- 접근성 조절 도구 -->
+                <div class="flex items-center gap-2 bg-gray-50 p-1.5 rounded-full border border-gray-200">
+                    <span class="text-xs font-bold text-gray-500 px-2">글자 크기</span>
+                    <button type="button" onclick="changeFontSize('normal')" id="btn-font-normal" class="px-3 py-1 text-xs font-bold rounded-full bg-indigo-600 text-white transition-all cursor-pointer">
+                        보통
+                    </button>
+                    <button type="button" onclick="changeFontSize('large')" id="btn-font-large" class="px-3 py-1 text-xs font-bold rounded-full bg-white text-gray-700 hover:bg-gray-100 transition-all cursor-pointer">
+                        크게 👍
+                    </button>
+                </div>
+            </div>
+        </header>
+
+        <main class="max-w-3xl mx-auto px-4 py-8">
+            
+            <!-- 환영 문구 및 이름 입력 -->
+            <div class="bg-white rounded-3xl p-6 md:p-8 shadow-xl border-4 border-indigo-100 mb-8 transition-all">
+                <h2 class="text-2xl md:text-3xl font-extrabold text-indigo-900 mb-2 flex items-center gap-2">
+                    반가워요, 친구들! <span class="animate-bounce">👋</span>
+                </h2>
+                <p id="sub-welcome-text" class="text-gray-600 text-lg mb-6 leading-relaxed">
+                    인공지능(AI)과 함께하고 싶은 상상을 자유롭게 적어주세요. 말로 답변을 입력하거나 질문을 소리로 들을 수도 있답니다!
+                </p>
+                
+                <div class="border-t-2 border-dashed border-indigo-50 pt-6">
+                    <label for="student-name" class="block text-lg font-bold text-indigo-900 mb-2">
+                        😀 먼저 여러분의 이름을 알려주세요!
+                    </label>
+                    <input type="text" id="student-name" placeholder="예) 김민우" 
+                           class="accessible-focus w-full px-5 py-4 text-lg rounded-2xl border-2 border-indigo-200 focus:border-indigo-500 bg-indigo-50/30 font-medium placeholder-gray-400 transition-all">
+                </div>
+            </div>
+
+            <!-- 질문 목록 폼 -->
+            <form id="survey-form" class="space-y-8" onsubmit="submitForm(event)">
+                
+                <!-- 질문 1 -->
+                <div class="bg-white rounded-3xl p-6 md:p-8 shadow-xl border-2 border-gray-100 relative overflow-hidden group hover:shadow-2xl transition-all duration-300">
+                    <div class="absolute top-0 left-0 w-2 h-full bg-blue-500"></div>
+                    
+                    <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+                        <span class="bg-blue-100 text-blue-800 text-sm font-extrabold px-3 py-1 rounded-full uppercase tracking-wider">질문 1</span>
+                        <!-- TTS 버튼 -->
+                        <button type="button" onclick="readQuestion('q1-text')" class="bounce-hover text-sm font-bold text-blue-700 bg-blue-50 hover:bg-blue-100 px-4 py-2 rounded-full flex items-center gap-1.5 transition-all">
+                            🔊 질문 읽어주기 (소리 듣기)
+                        </button>
+                    </div>
+
+                    <h3 id="q1-text" class="text-xl md:text-2xl font-black text-gray-900 mb-3 leading-relaxed">
+                        💬 인공지능에게 내가 묻고 싶은 것을 입력해 봅시다.
+                    </h3>
+
+                    <!-- 장애학생을 위한 한 줄 예시 박스 -->
+                    <div class="bg-blue-50 border-2 border-blue-200 rounded-2xl p-4 mb-5 flex items-start gap-3">
+                        <span class="text-2xl">💡</span>
+                        <div>
+                            <span class="font-bold text-blue-900 block text-sm">이렇게 쓰면 아주 좋아요! (한 줄 예시)</span>
+                            <p class="text-blue-800 font-medium mt-0.5 text-base">"지구에서 가장 힘이 세고 큰 동물은 무엇인가요?"</p>
+                        </div>
+                    </div>
+
+                    <!-- 1번 질문 이미지형 드래그/클릭 상상 카드 -->
+                    <div class="mb-6">
+                        <span class="block text-sm font-extrabold text-blue-900 mb-2">🎁 마음에 드는 그림을 아래 상자로 끌어다 놓거나 살짝 눌러보세요!</span>
+                        <div class="grid grid-cols-3 gap-3">
+                            <!-- 카드 1: 우주 -->
+                            <div draggable="true" 
+                                 ondragstart="handleDragStart(event, '우주에는 어떤 비밀이 숨겨져 있나요?')"
+                                 onclick="selectSurveyCard('q1-input', '우주에는 어떤 비밀이 숨겨져 있나요?', this)"
+                                 class="accessible-focus cursor-grab active:cursor-grabbing border-2 border-dashed border-blue-200 hover:border-blue-500 rounded-2xl p-3 bg-blue-50/20 text-center transition-all duration-200 select-none group/card">
+                                <div class="w-14 h-14 mx-auto mb-2 flex items-center justify-center bg-blue-100 rounded-xl group-hover/card:scale-110 transition-transform">
+                                    <svg class="w-10 h-10 text-blue-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                        <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>
+                                        <circle cx="12" cy="12" r="4" fill="#3B82F6" fill-opacity="0.2"/>
+                                    </svg>
+                                </div>
+                                <span class="block font-black text-blue-900 text-sm md:text-base">우주의 비밀 🌌</span>
+                                <span class="hidden md:block text-xs text-gray-500 mt-1">"우주에는 어떤 비밀이 숨겨져 있나요?"</span>
+                            </div>
+                            <!-- 카드 2: 공룡 -->
+                            <div draggable="true" 
+                                 ondragstart="handleDragStart(event, '옛날 옛적에 살던 공룡들은 어떻게 모두 사라졌나요?')"
+                                 onclick="selectSurveyCard('q1-input', '옛날 옛적에 살던 공룡들은 어떻게 모두 사라졌나요?', this)"
+                                 class="accessible-focus cursor-grab active:cursor-grabbing border-2 border-dashed border-emerald-200 hover:border-emerald-500 rounded-2xl p-3 bg-blue-50/20 text-center transition-all duration-200 select-none group/card">
+                                <div class="w-14 h-14 mx-auto mb-2 flex items-center justify-center bg-emerald-100 rounded-xl group-hover/card:scale-110 transition-transform">
+                                    <svg class="w-10 h-10 text-emerald-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                        <rect x="16" y="24" width="32" height="24" rx="8" fill="#10B981" fill-opacity="0.2"/>
+                                        <path d="M6 18c6 0 10-4 10-10M18 6h2M18 10h4M12 14v4M12 6h2M20 14h1"/>
+                                    </svg>
+                                </div>
+                                <span class="block font-black text-emerald-900 text-sm md:text-base">공룡의 역사 🦕</span>
+                                <span class="hidden md:block text-xs text-gray-500 mt-1">"공룡들은 어떻게 모두 사라졌나요?"</span>
+                            </div>
+                            <!-- 카드 3: 바다 -->
+                            <div draggable="true" 
+                                 ondragstart="handleDragStart(event, '바다 속 아주 깊은 곳에는 어떤 신비한 동물들이 살고 있나요?')"
+                                 onclick="selectSurveyCard('q1-input', '바다 속 아주 깊은 곳에는 어떤 신비한 동물들이 살고 있나요?', this)"
+                                 class="accessible-focus cursor-grab active:cursor-grabbing border-2 border-dashed border-blue-200 hover:border-blue-500 rounded-2xl p-3 bg-blue-50/20 text-center transition-all duration-200 select-none group/card">
+                                <div class="w-14 h-14 mx-auto mb-2 flex items-center justify-center bg-cyan-100 rounded-xl group-hover/card:scale-110 transition-transform">
+                                    <svg class="w-10 h-10 text-cyan-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                        <path d="M2 12c5-5 15-5 20 0M2 17c5-5 15-5 20 0M2 7c5-5 15-5 20 0"/>
+                                    </svg>
+                                </div>
+                                <span class="block font-black text-cyan-900 text-sm md:text-base">깊은 바다 🐳</span>
+                                <span class="hidden md:block text-xs text-gray-500 mt-1">"바다 깊은 곳에는 어떤 동물이 사나요?"</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 입력 공간 및 STT 버튼 / 드롭존 활성화 -->
+                    <div class="space-y-3">
+                        <div id="q1-dropzone" 
+                             ondragover="handleDragOver(event)" 
+                             ondragleave="handleDragLeave(event)" 
+                             ondrop="handleDrop(event, 'q1-input', 'q1-dropzone')"
+                             class="border-2 border-dashed border-gray-300 rounded-2xl p-1 transition-all">
+                            <textarea id="q1-input" rows="3" placeholder="카드를 이곳으로 끌어다 놓거나, 직접 대답을 써 보세요." required
+                                      class="accessible-focus w-full px-5 py-4 text-lg rounded-2xl border-0 focus:ring-0 bg-transparent font-medium placeholder-gray-400 transition-all font-sans"></textarea>
+                        </div>
+                        
+                        <button type="button" id="btn-stt-q1" onclick="startSTT('q1-input', 'btn-stt-q1')" 
+                                class="bounce-hover w-full md:w-auto px-6 py-3 font-bold bg-blue-50 hover:bg-blue-100 text-blue-700 rounded-xl flex items-center justify-center gap-2 border border-blue-200 transition-all">
+                            🎙️ 목소리로 답하기 (말로 입력)
+                        </button>
+                    </div>
+                </div>
+
+                <!-- 질문 2 -->
+                <div class="bg-white rounded-3xl p-6 md:p-8 shadow-xl border-2 border-gray-100 relative overflow-hidden group hover:shadow-2xl transition-all duration-300">
+                    <div class="absolute top-0 left-0 w-2 h-full bg-pink-500"></div>
+                    
+                    <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+                        <span class="bg-pink-100 text-pink-800 text-sm font-extrabold px-3 py-1 rounded-full uppercase tracking-wider">질문 2</span>
+                        <!-- TTS 버튼 -->
+                        <button type="button" onclick="readQuestion('q2-text')" class="bounce-hover text-sm font-bold text-pink-700 bg-pink-50 hover:bg-pink-100 px-4 py-2 rounded-full flex items-center gap-1.5 transition-all">
+                            🔊 질문 읽어주기 (소리 듣기)
+                        </button>
+                    </div>
+
+                    <h3 id="q2-text" class="text-xl md:text-2xl font-black text-gray-900 mb-3 leading-relaxed">
+                        🎨 인공지능에게 내가 그리고 싶은 그림을 입력해 봅시다.
+                    </h3>
+
+                    <!-- 장애학생을 위한 한 줄 예시 박스 -->
+                    <div class="bg-pink-50 border-2 border-pink-200 rounded-2xl p-4 mb-5 flex items-start gap-3">
+                        <span class="text-2xl">💡</span>
+                        <div>
+                            <span class="font-bold text-pink-900 block text-sm">이렇게 쓰면 아주 좋아요! (한 줄 예시)</span>
+                            <p class="text-pink-800 font-medium mt-0.5 text-base">"하늘을 둥둥 날아다니는 귀여운 노란색 고양이를 그려줘."</p>
+                        </div>
+                    </div>
+
+                    <!-- 2번 질문 이미지형 드래그/클릭 상상 카드 -->
+                    <div class="mb-6">
+                        <span class="block text-sm font-extrabold text-pink-900 mb-2">🎁 마음에 드는 그림을 아래 상자로 끌어다 놓거나 살짝 눌러보세요!</span>
+                        <div class="grid grid-cols-3 gap-3">
+                            <!-- 카드 1: 하늘 고양이 -->
+                            <div draggable="true" 
+                                 ondragstart="handleDragStart(event, '하늘을 훨훨 자유롭게 날아다니는 귀여운 아기 고양이 그림을 그려줘.')"
+                                 onclick="selectSurveyCard('q2-input', '하늘을 훨훨 자유롭게 날아다니는 귀여운 아기 고양이 그림을 그려줘.', this)"
+                                 class="accessible-focus cursor-grab active:cursor-grabbing border-2 border-dashed border-pink-200 hover:border-pink-500 rounded-2xl p-3 bg-pink-50/20 text-center transition-all duration-200 select-none group/card">
+                                <div class="w-14 h-14 mx-auto mb-2 flex items-center justify-center bg-pink-100 rounded-xl group-hover/card:scale-110 transition-transform">
+                                    <svg class="w-10 h-10 text-pink-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                        <path d="M12 5c-3.3 0-6 2.7-6 6v4a6 6 0 0012 0v-4c0-3.3-2.7-6-6-6z"/>
+                                        <path d="M9 12a1.5 1.5 0 100-3 1.5 1.5 0 000 3zM15 12a1.5 1.5 0 100-3 1.5 1.5 0 000 3z"/>
+                                        <path d="M11 15c.5.5 1.5.5 2 0"/>
+                                    </svg>
+                                </div>
+                                <span class="block font-black text-pink-900 text-sm md:text-base">날개 달린 고양이 🐱</span>
+                                <span class="hidden md:block text-xs text-gray-500 mt-1">"하늘을 날아다니는 아기 고양이"</span>
+                            </div>
+                            <!-- 카드 2: 초콜릿 성 -->
+                            <div draggable="true" 
+                                 ondragstart="handleDragStart(event, '알록달록하고 맛있는 사탕과 초콜릿으로 쌓아 올린 신비로운 마법의 성을 그려줘.')"
+                                 onclick="selectSurveyCard('q2-input', '알록달록하고 맛있는 사탕과 초콜릿으로 쌓아 올린 신비로운 마법의 성을 그려줘.', this)"
+                                 class="accessible-focus cursor-grab active:cursor-grabbing border-2 border-dashed border-pink-200 hover:border-pink-500 rounded-2xl p-3 bg-pink-50/20 text-center transition-all duration-200 select-none group/card">
+                                <div class="w-14 h-14 mx-auto mb-2 flex items-center justify-center bg-yellow-100 rounded-xl group-hover/card:scale-110 transition-transform">
+                                    <svg class="w-10 h-10 text-yellow-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                        <path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/>
+                                    </svg>
+                                </div>
+                                <span class="block font-black text-amber-900 text-sm md:text-base">초콜릿 과자 성 🏰</span>
+                                <span class="hidden md:block text-xs text-gray-500 mt-1">"초콜릿으로 만든 예쁜 성"</span>
+                            </div>
+                            <!-- 카드 3: 우주선 강아지 -->
+                            <div draggable="true" 
+                                 ondragstart="handleDragStart(event, '반짝이는 우주 헬멧을 쓰고 우주선을 탄 신난 강아지의 모습을 그려줘.')"
+                                 onclick="selectSurveyCard('q2-input', '반짝이는 우주 헬멧을 쓰고 우주선을 탄 신난 강아지의 모습을 그려줘.', this)"
+                                 class="accessible-focus cursor-grab active:cursor-grabbing border-2 border-dashed border-pink-200 hover:border-pink-500 rounded-2xl p-3 bg-pink-50/20 text-center transition-all duration-200 select-none group/card">
+                                <div class="w-14 h-14 mx-auto mb-2 flex items-center justify-center bg-purple-100 rounded-xl group-hover/card:scale-110 transition-transform">
+                                    <svg class="w-10 h-10 text-purple-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                        <circle cx="12" cy="12" r="10"/>
+                                        <path d="M12 6v12M6 12h12"/>
+                                    </svg>
+                                </div>
+                                <span class="block font-black text-purple-900 text-sm md:text-base">우주선 강아지 🐶</span>
+                                <span class="hidden md:block text-xs text-gray-500 mt-1">"헬멧을 쓰고 우주선을 탄 강아지"</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 입력 공간 및 STT 버튼 / 드롭존 활성화 -->
+                    <div class="space-y-3">
+                        <div id="q2-dropzone" 
+                             ondragover="handleDragOver(event)" 
+                             ondragleave="handleDragLeave(event)" 
+                             ondrop="handleDrop(event, 'q2-input', 'q2-dropzone')"
+                             class="border-2 border-dashed border-gray-300 rounded-2xl p-1 transition-all">
+                            <textarea id="q2-input" rows="3" placeholder="카드를 이곳으로 끌어다 놓거나, 직접 대답을 써 보세요." required
+                                      class="accessible-focus w-full px-5 py-4 text-lg rounded-2xl border-0 focus:ring-0 bg-transparent font-medium placeholder-gray-400 transition-all font-sans"></textarea>
+                        </div>
+                        
+                        <button type="button" id="btn-stt-q2" onclick="startSTT('q2-input', 'btn-stt-q2')" 
+                                class="bounce-hover w-full md:w-auto px-6 py-3 font-bold bg-pink-50 hover:bg-pink-100 text-pink-700 rounded-xl flex items-center justify-center gap-2 border border-pink-200 transition-all">
+                            🎙️ 목소리로 답하기 (말로 입력)
+                        </button>
+                    </div>
+                </div>
+
+                <!-- 질문 3 -->
+                <div class="bg-white rounded-3xl p-6 md:p-8 shadow-xl border-2 border-gray-100 relative overflow-hidden group hover:shadow-2xl transition-all duration-300">
+                    <div class="absolute top-0 left-0 w-2 h-full bg-emerald-500"></div>
+                    
+                    <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+                        <span class="bg-emerald-100 text-emerald-800 text-sm font-extrabold px-3 py-1 rounded-full uppercase tracking-wider">질문 3</span>
+                        <!-- TTS 버튼 -->
+                        <button type="button" onclick="readQuestion('q3-text')" class="bounce-hover text-sm font-bold text-emerald-700 bg-emerald-50 hover:bg-emerald-100 px-4 py-2 rounded-full flex items-center gap-1.5 transition-all">
+                            🔊 질문 읽어주기 (소리 듣기)
+                        </button>
+                    </div>
+
+                    <h3 id="q3-text" class="text-xl md:text-2xl font-black text-gray-900 mb-3 leading-relaxed">
+                        🎵 인공지능에게 내가 듣고 싶은 음악을 입력해 봅시다.
+                    </h3>
+
+                    <!-- 장애학생을 위한 한 줄 예시 박스 -->
+                    <div class="bg-emerald-50 border-2 border-emerald-200 rounded-2xl p-4 mb-5 flex items-start gap-3">
+                        <span class="text-2xl">💡</span>
+                        <div>
+                            <span class="font-bold text-emerald-900 block text-sm">이렇게 쓰면 아주 좋아요! (한 줄 예시)</span>
+                            <p class="text-emerald-800 font-medium mt-0.5 text-base">"기분이 좋아지고 몸이 흔들흔들 춤추게 되는 신나는 음악을 들려줘."</p>
+                        </div>
+                    </div>
+
+                    <!-- 3번 질문 이미지형 드래그/클릭 상상 카드 -->
+                    <div class="mb-6">
+                        <span class="block text-sm font-extrabold text-emerald-900 mb-2">🎁 마음에 드는 그림을 아래 상자로 끌어다 놓거나 살짝 눌러보세요!</span>
+                        <div class="grid grid-cols-3 gap-3">
+                            <!-- 카드 1: 댄스 음악 -->
+                            <div draggable="true" 
+                                 ondragstart="handleDragStart(event, '친구들과 어깨를 들썩이며 함께 춤출 수 있는 매우 빠르고 신나는 댄스곡을 만들어줘.')"
+                                 onclick="selectSurveyCard('q3-input', '친구들과 어깨를 들썩이며 함께 춤출 수 있는 매우 빠르고 신나는 댄스곡을 만들어줘.', this)"
+                                 class="accessible-focus cursor-grab active:cursor-grabbing border-2 border-dashed border-emerald-200 hover:border-emerald-500 rounded-2xl p-3 bg-emerald-50/20 text-center transition-all duration-200 select-none group/card">
+                                <div class="w-14 h-14 mx-auto mb-2 flex items-center justify-center bg-orange-100 rounded-xl group-hover/card:scale-110 transition-transform">
+                                    <svg class="w-10 h-10 text-orange-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                        <path d="M9 18V5l12-2v13"/>
+                                        <circle cx="6" cy="18" r="3" fill="#F97316" fill-opacity="0.2"/>
+                                        <circle cx="18" cy="16" r="3" fill="#F97316" fill-opacity="0.2"/>
+                                    </svg>
+                                </div>
+                                <span class="block font-black text-orange-900 text-sm md:text-base">신나는 댄스 💃</span>
+                                <span class="hidden md:block text-xs text-gray-500 mt-1">"춤추게 되는 아주 신나는 음악"</span>
+                            </div>
+                            <!-- 카드 2: 숲속 소리 -->
+                            <div draggable="true" 
+                                 ondragstart="handleDragStart(event, '새소리와 시냇물 소리가 졸졸 흐르는, 듣기만 해도 마음이 편안해지는 초록빛 숲속 음악을 만들어줘.')"
+                                 onclick="selectSurveyCard('q3-input', '새소리와 시냇물 소리가 졸졸 흐르는, 듣기만 해도 마음이 편안해지는 초록빛 숲속 음악을 만들어줘.', this)"
+                                 class="accessible-focus cursor-grab active:cursor-grabbing border-2 border-dashed border-emerald-200 hover:border-emerald-500 rounded-2xl p-3 bg-emerald-50/20 text-center transition-all duration-200 select-none group/card">
+                                <div class="w-14 h-14 mx-auto mb-2 flex items-center justify-center bg-emerald-100 rounded-xl group-hover/card:scale-110 transition-transform">
+                                    <svg class="w-10 h-10 text-emerald-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                        <path d="M12 2L2 22h20L12 2z" fill="#10B981" fill-opacity="0.2"/>
+                                    </svg>
+                                </div>
+                                <span class="block font-black text-emerald-900 text-sm md:text-base">숲속의 쉼터 🌲</span>
+                                <span class="hidden md:block text-xs text-gray-500 mt-1">"마음이 편해지는 시냇물 소리"</span>
+                            </div>
+                            <!-- 카드 3: 우주 여행 음악 -->
+                            <div draggable="true" 
+                                 ondragstart="handleDragStart(event, '반짝이는 은하수와 별들 사이를 천천히 비행하는 듯한 신비롭고 몽환적인 전자음악을 만들어줘.')"
+                                 onclick="selectSurveyCard('q3-input', '반짝이는 은하수와 별들 사이를 천천히 비행하는 듯한 신비롭고 몽환적인 전자음악을 만들어줘.', this)"
+                                 class="accessible-focus cursor-grab active:cursor-grabbing border-2 border-dashed border-emerald-200 hover:border-emerald-500 rounded-2xl p-3 bg-indigo-50/20 text-center transition-all duration-200 select-none group/card">
+                                <div class="w-14 h-14 mx-auto mb-2 flex items-center justify-center bg-indigo-100 rounded-xl group-hover/card:scale-110 transition-transform">
+                                    <svg class="w-10 h-10 text-indigo-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                        <circle cx="12" cy="12" r="10"/>
+                                        <path d="M8 12a4 4 0 118 0" stroke="#4F46E5" stroke-width="2"/>
+                                    </svg>
+                                </div>
+                                <span class="block font-black text-indigo-900 text-sm md:text-base">우주 대모험 🚀</span>
+                                <span class="hidden md:block text-xs text-gray-500 mt-1">"별들을 비행하는 신비로운 음악"</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 입력 공간 및 STT 버튼 / 드롭존 활성화 -->
+                    <div class="space-y-3">
+                        <div id="q3-dropzone" 
+                             ondragover="handleDragOver(event)" 
+                             ondragleave="event.preventDefault(); handleDragLeave(event)" 
+                             ondrop="handleDrop(event, 'q3-input', 'q3-dropzone')"
+                             class="border-2 border-dashed border-gray-300 rounded-2xl p-1 transition-all">
+                            <textarea id="q3-input" rows="3" placeholder="카드를 이곳으로 끌어다 놓거나, 직접 대답을 써 보세요." required
+                                      class="accessible-focus w-full px-5 py-4 text-lg rounded-2xl border-0 focus:ring-0 bg-transparent font-medium placeholder-gray-400 transition-all font-sans"></textarea>
+                        </div>
+                        
+                        <button type="button" id="btn-stt-q3" onclick="startSTT('q3-input', 'btn-stt-q3')" 
+                                class="bounce-hover w-full md:w-auto px-6 py-3 font-bold bg-emerald-50 hover:bg-emerald-100 text-emerald-700 rounded-xl flex items-center justify-center gap-2 border border-emerald-200 transition-all">
+                            🎙️ 목소리로 답하기 (말로 입력)
+                        </button>
+                    </div>
+                </div>
+
+                <!-- 제출 버튼 -->
+                <div class="pt-4">
+                    <button type="submit" id="btn-submit"
+                            class="accessible-focus w-full py-5 text-xl font-black text-white bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-700 hover:to-purple-700 rounded-3xl shadow-xl shadow-indigo-200 transition-all active:scale-[0.98] flex items-center justify-center gap-2">
+                        💌 상상 설문지 제출하기! (꾹 누르세요)
+                    </button>
+                </div>
+            </form>
+
+            <!-- 선생님 설정 영역 (토글형 아코디언) -->
+            <div class="mt-16 bg-slate-900 rounded-3xl p-6 shadow-xl border border-slate-800 text-white transition-all">
+                <button onclick="toggleTeacherSettings()" class="w-full flex items-center justify-between text-left focus:outline-none">
+                    <div class="flex items-center gap-2.5">
+                        <span class="text-xl">⚙️</span>
+                        <div>
+                            <h4 class="text-lg font-bold text-slate-100">선생님 전용 설정</h4>
+                            <p class="text-xs text-slate-400">구글 스프레드시트와 실시간으로 연동하여 결과를 수집하세요.</p>
+                        </div>
+                    </div>
+                    <span id="settings-arrow" class="text-xl transition-transform duration-300">▼</span>
+                </button>
+
+                <div id="teacher-settings-content" class="hidden mt-6 pt-6 border-t border-slate-800 space-y-6">
+                    <!-- 연동 URL 입력 -->
+                    <div>
+                        <label for="apps-script-url" class="block text-sm font-bold text-slate-300 mb-2">
+                            🔗 구글 앱스 스크립트(Apps Script) 웹 앱 URL
+                        </label>
+                        <input type="url" id="apps-script-url" placeholder="https://script.google.com/macros/s/.../exec"
+                               class="w-full px-4 py-3 bg-slate-800 border border-slate-700 rounded-xl text-slate-100 placeholder-slate-500 focus:outline-none focus:border-indigo-500 font-mono text-sm transition-all">
+                        <p class="text-xs text-slate-400 mt-2">
+                            * 주소를 입력하고 아래 저장하기 버튼을 꼭 눌러주세요. 입력하지 않으면 로컬 가상 전송 모드로 동작합니다.
+                        </p>
+                    </div>
+
+                    <div class="flex gap-2">
+                        <button onclick="saveSettings()" class="px-5 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-sm rounded-xl transition-all">
+                            설정 저장하기
+                        </button>
+                        <button onclick="clearSettings()" class="px-5 py-2.5 bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold text-sm rounded-xl transition-all">
+                            초기화
+                        </button>
+                    </div>
+
+                    <!-- 가이드라인 -->
+                    <div class="bg-slate-800 rounded-2xl p-5 border border-slate-700 space-y-3 text-sm">
+                        <h5 class="font-bold text-indigo-400 text-base">구글 스프레드시트 연동 방법 가이드:</h5>
+                        <ol class="list-decimal list-inside space-y-2 text-slate-300">
+                            <li>구글 스프레드시트를 새로 만듭니다.</li>
+                            <li>맨 위 메뉴에서 <strong class="text-white">[확장 프로그램] ➔ [Apps Script]</strong>를 클릭합니다.</li>
+                            <li>기존 코드를 모두 지우고 아래의 코드를 복사해서 붙여넣습니다.</li>
+                            <li>오른쪽 위의 <strong class="text-white">[배포] ➔ [새 배포]</strong>를 클릭합니다.</li>
+                            <li>유형 선택에서 <strong class="text-white">[웹 앱]</strong>을 선택합니다.</li>
+                            <li>설정을 다음과 같이 맞춥니다:
+                                <ul class="list-disc list-inside ml-5 mt-1 text-slate-400 space-y-1">
+                                    <li>다음 사용자 이름으로 실행: <strong class="text-white">나(선생님 본인 계정)</strong></li>
+                                    <li>액세스 권한이 있는 사용자: <strong class="text-white">모든 사용자(Anyone)</strong></li>
+                                </ul>
+                            </li>
+                            <li>[배포] 버튼을 누르고 권한 승인을 완료한 뒤 생성된 <strong class="text-white">웹 앱 URL</strong>을 복사하여 위 주소 입력란에 붙여넣습니다!</li>
+                        </ol>
+
+                        <div class="mt-4">
+                            <div class="flex items-center justify-between mb-1.5">
+                                <span class="text-xs font-bold text-indigo-300">📌 복사해서 붙여넣을 스크립트 코드:</span>
+                                <button type="button" onclick="copyScriptCode()" class="text-xs bg-slate-700 hover:bg-slate-600 px-3 py-1 rounded font-bold text-white transition-all">
+                                    코드 복사하기
+                                </button>
+                            </div>
+                            <pre id="code-snippet" class="p-3 bg-slate-950 rounded-lg overflow-x-auto text-xs text-emerald-400 font-mono max-h-48 scrollbar-thin">
+function doPost(e) {
+  try {
+    var sheet = SpreadsheetApp.getActiveSpreadsheet().getActiveSheet();
+    var data = JSON.parse(e.postData.contents);
+    
+    var timestamp = new Date();
+    var studentName = data.studentName || "익명";
+    var q1 = data.q1;
+    var q2 = data.q2;
+    var q3 = data.q3;
+    
+    // 시트 첫 행 헤더 자동 설정 (비어있을 경우)
+    if (sheet.getLastRow() === 0) {
+      sheet.appendRow(["제출시간", "학생 이름", "질문 1(AI에 묻고싶은것)", "질문 2(AI로 그리고싶은것)", "질문 3(AI로 듣고싶은것)"]);
+    }
+    
+    // 학생 데이터 추가
+    sheet.appendRow([timestamp, studentName, q1, q2, q3]);
+    
+    return ContentService.createTextOutput(JSON.stringify({ "result": "success" }))
+                         .setMimeType(ContentService.MimeType.JSON);
+  } catch(error) {
+    return ContentService.createTextOutput(JSON.stringify({ "result": "error", "error": error.toString() }))
+                         .setMimeType(ContentService.MimeType.JSON);
+  }
+}
+
+function doGet(e) {
+  return ContentService.createTextOutput("연동 준비 완료!");
+}</pre>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- 모달 알림창 (알림 팝업 전용 UI - alert 금지 원칙 준수) -->
+    <div id="custom-modal" class="hidden fixed inset-0 bg-black/60 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl p-8 max-w-md w-full shadow-2xl text-center border-4 border-indigo-100 transform scale-95 transition-all">
+            <span id="modal-icon" class="text-6xl block mb-4">🎉</span>
+            <h4 id="modal-title" class="text-2xl font-black text-indigo-900 mb-2">제출 완료!</h4>
+            <p id="modal-message" class="text-gray-600 mb-6 font-medium text-lg leading-relaxed">
+                설문지 답변을 성공적으로 보냈습니다. 고마워요 친구!
+            </p>
+            <button onclick="closeModal()" class="w-full py-4 text-lg font-bold text-white bg-indigo-600 hover:bg-indigo-700 rounded-2xl transition-all shadow-md">
+                닫기
+            </button>
+        </div>
+    </div>
+
+
+    <script>
+        // Sandbox environment safe storage wrapper to avoid SecurityError crashes
+        const safeStorage = {
+            getItem(key) {
+                try {
+                    return localStorage.getItem(key);
+                } catch (e) {
+                    console.warn("Storage fetch failed (sandbox restriction):", e);
+                    return this._fallback[key] || null;
+                }
+            },
+            setItem(key, value) {
+                try {
+                    localStorage.setItem(key, value);
+                } catch (e) {
+                    console.warn("Storage save failed (sandbox restriction):", e);
+                    this._fallback[key] = value;
+                }
+            },
+            removeItem(key) {
+                try {
+                    localStorage.removeItem(key);
+                } catch (e) {
+                    console.warn("Storage remove failed (sandbox restriction):", e);
+                    delete this._fallback[key];
+                }
+            },
+            _fallback: {}
+        };
+
+        // Default Google Apps Script Web App URL
+        const defaultAppsScriptUrl = "https://script.google.com/macros/s/AKfycbwbQj5dwHsqENlXB6qlw1j5-uK8Gp_aD-yY75L1ROVzek8XISF7PNGL73FUZHK1jn_2/exec";
+
+        // Game State Variables
+        let userName = "친구";
+        let currentScreen = "welcome";
+        let currentUtterance = null;
+        let isAudioUnlocked = false; // Tablet audio engine unlock status flag
+        
+        // Survey State Variables
+        let currentRecognition = null;
+        let currentActiveBtnId = null;
+
+        let availableVoices = [];
+        if ('speechSynthesis' in window) {
+            availableVoices = window.speechSynthesis.getVoices();
+            window.speechSynthesis.onvoiceschanged = () => {
+                availableVoices = window.speechSynthesis.getVoices();
+            };
+        }
+
+        // Silent audio unlock trick for tablets and mobile devices
+        function unlockAudioEngine() {
+            if (isAudioUnlocked) return;
+            if ('speechSynthesis' in window) {
+                try {
+                    // Instantly speak an empty/silent utterance to bypass iOS/Android audio restrictions
+                    const silentUtterance = new SpeechSynthesisUtterance(' ');
+                    silentUtterance.volume = 0;
+                    window.speechSynthesis.speak(silentUtterance);
+                    isAudioUnlocked = true;
+                    console.log("🔊 Tablet speech engine unlocked successfully!");
+                } catch (e) {
+                    console.warn("Failed to unlock tablet audio engine:", e);
+                }
+            }
+        }
+
+        // Bind tablet unlock gesture to the first touch or click
+        window.addEventListener('click', unlockAudioEngine, { once: true });
+        window.addEventListener('touchstart', unlockAudioEngine, { once: true });
+
+        // Unified premium TTS engine for both Aris gameplay and survey questions
+        function speakNaturalText(text, rate = 0.88, pitch = 1.05) {
+            stopAllSpeech();
+            if (!('speechSynthesis' in window)) return;
+
+            // Re-trigger unlock mechanism on direct clicks just in case
+            unlockAudioEngine();
+
+            const utterance = new SpeechSynthesisUtterance(text);
+            utterance.lang = 'ko-KR';
+            
+            // Get fresh list of voices from the browser
+            const voices = availableVoices.length ? availableVoices : window.speechSynthesis.getVoices();
+            let selectedVoice = null;
+            
+            // Priority 1: Microsoft Edge Online Natural Voices (Outstanding quality)
+            selectedVoice = voices.find(v => 
+                (v.lang.startsWith('ko')) && 
+                (v.name.includes('Natural') || v.name.includes('Online'))
+            );
+            
+            // Priority 2: Google Chrome Premium or Siri Premium (e.g. Yuna, Sujin)
+            if (!selectedVoice) {
+                selectedVoice = voices.find(v => 
+                    (v.lang.startsWith('ko')) && 
+                    (v.name.includes('Google') || v.name.includes('Premium') || v.name.includes('Yuna') || v.name.includes('Sujin'))
+                );
+            }
+            
+            // Priority 3: Fallback standard Korean voice
+            if (!selectedVoice) {
+                selectedVoice = voices.find(v => v.lang.startsWith('ko'));
+            }
+            
+            if (selectedVoice) {
+                utterance.voice = selectedVoice;
+            }
+            
+            utterance.rate = rate; // Gentle pacing for cognitive ease
+            utterance.pitch = pitch; // Cheerful yet calm tone
+            currentUtterance = utterance; // Track active speech
+            
+            // Safari iOS requires a slight delay after cancel to prevent audio engine lockups
+            setTimeout(() => {
+                window.speechSynthesis.speak(utterance);
+            }, 60);
+        }
+
+        function readText(text) {
+            speakNaturalText(text, 0.88, 1.05);
+        }
+
+        function stopAllSpeech() {
+            if ('speechSynthesis' in window) {
+                window.speechSynthesis.cancel();
+            }
+        }
+
+        // Screen Routing and Multi-App toggling
+        function goToScreen(screenId) {
+            stopAllSpeech();
+            
+            // Handle Survey Webpage layout transition
+            if (screenId === 'survey') {
+                document.getElementById('aris-app-container').classList.add('hidden');
+                document.getElementById('survey-app-container').classList.remove('hidden');
+                
+                // Copy student's name automatically to the survey name field if set
+                if (userName && userName !== "친구") {
+                    const studentNameInput = document.getElementById('student-name');
+                    if (studentNameInput) studentNameInput.value = userName;
+                }
+                currentScreen = 'survey';
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+                return;
+            } else {
+                document.getElementById('aris-app-container').classList.remove('hidden');
+                document.getElementById('survey-app-container').classList.add('hidden');
+            }
+            
+            // Hide all sub-sections in Aris main
+            document.querySelectorAll('#aris-app-container main > section').forEach(section => {
+                section.classList.add('hidden');
+            });
+            
+            // Show active screen
+            const targetScreen = document.getElementById(`screen-${screenId}`);
+            if (targetScreen) {
+                targetScreen.classList.remove('hidden');
+                currentScreen = screenId;
+            }
+            
+            // Update progress bar
+            updateProgress();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function updateProgress() {
+            const progressBar = document.getElementById('progressBar');
+            let percentage = 10;
+            switch(currentScreen) {
+                case 'welcome': percentage = 10; break;
+                case 'story1': percentage = 20; break;
+                case 'game1': percentage = 35; break;
+                case 'story2': percentage = 50; break;
+                case 'game2': percentage = 65; break;
+                case 'story3': percentage = 80; break;
+                case 'game3': percentage = 90; break;
+                case 'outro': percentage = 100; break;
+            }
+            if (progressBar) {
+                progressBar.style.width = `${percentage}%`;
+            }
+        }
+
+        // Welcome screen handler
+        function startJourney() {
+            const userNameInput = document.getElementById('userNameInput');
+            const inputVal = userNameInput ? userNameInput.value.trim() : "";
+            if (inputVal) {
+                userName = inputVal;
+            }
+            const awardeeName = document.getElementById('awardeeName');
+            const chatPartnerName = document.getElementById('chatPartnerName');
+            if (awardeeName) awardeeName.innerText = userName;
+            if (chatPartnerName) chatPartnerName.innerText = `${userName}와 아리스 🤖`;
+            
+            goToScreen('story1');
+        }
+
+        function resetJourney() {
+            userName = "친구";
+            const userNameInput = document.getElementById('userNameInput');
+            if (userNameInput) userNameInput.value = "친구";
+            
+            // Reset Chapter 1 Game State
+            trainingStep = 0;
+            trainingDone = false;
+            isProcessingClassify = false; // Reset lock flag
+            
+            const trainingProgressBar = document.getElementById('trainingProgressBar');
+            const trainingProgressText = document.getElementById('trainingProgressText');
+            const nextToStory2Btn = document.getElementById('nextToStory2Btn');
+            if (trainingProgressBar) trainingProgressBar.style.width = "0%";
+            if (trainingProgressText) trainingProgressText.innerText = "0% 완료";
+            if (nextToStory2Btn) {
+                nextToStory2Btn.disabled = true;
+                nextToStory2Btn.className = "bg-gray-300 text-gray-500 font-bold px-8 py-3 rounded-xl shadow-md cursor-not-allowed transition-all";
+            }
+            
+            // Reset Chapter 2 Game State
+            selectedAnimal = '';
+            selectedItem = '';
+            selectedBg = '';
+            isGeneratingImage = false; // Reset lock flag
+            document.querySelectorAll('.card-option').forEach(btn => {
+                btn.className = "card-option border-2 border-pink-100 bg-pink-50/50 hover:bg-pink-100 p-2 rounded-xl text-center font-bold text-sm transition-all focus:outline-none";
+            });
+            const customImagePrompt = document.getElementById('customImagePrompt');
+            const imageResultContainer = document.getElementById('imageResultContainer');
+            const nextToStory3Btn = document.getElementById('nextToStory3Btn');
+            if (customImagePrompt) customImagePrompt.value = '';
+            if (imageResultContainer) imageResultContainer.classList.add('hidden');
+            if (nextToStory3Btn) {
+                nextToStory3Btn.disabled = true;
+                nextToStory3Btn.className = "bg-gray-300 text-gray-500 font-bold px-8 py-3 rounded-xl shadow-md cursor-not-allowed transition-all";
+            }
+
+            // Reset Chapter 3 Game State
+            isProcessingChat = false; // Reset lock flag
+            const chatArea = document.getElementById('chatMessageArea');
+            if (chatArea) {
+                chatArea.innerHTML = `
+                    <div class="flex gap-2.5 items-start">
+                        <span class="text-3xl p-1 bg-violet-100 rounded-full">🤖</span>
+                        <div class="bg-white p-3 rounded-2xl rounded-tl-none shadow-sm max-w-[80%] border border-violet-100 space-y-2">
+                            <p id="chatGreetingText" class="text-base text-gray-800 font-medium leading-relaxed">
+                                친구야 안녕! 나랑 같이 공부해줘서 정말 고마워. 이제 나는 아주 똑똑한 생각이 가득 찼어! 오늘 기분은 어때? 나한테 궁금한 것을 물어보거나 재미있는 이야기를 들려줘!
+                            </p>
+                            <button onclick="readText(document.getElementById('chatGreetingText').innerText)" class="bg-violet-50 hover:bg-violet-100 text-violet-700 text-xs font-bold px-2.5 py-1 rounded-lg inline-flex items-center gap-1 transition-all">
+                                <i class="fas fa-volume-up"></i> 목소리 듣기
+                            </button>
+                        </div>
+                    </div>
+                `;
+            }
+            
+            // Reset Survey fields
+            const surveyForm = document.getElementById('survey-form');
+            if (surveyForm) {
+                surveyForm.reset();
+            }
+            document.querySelectorAll("[draggable='true']").forEach(card => card.classList.remove('card-selected'));
+
+            goToScreen('welcome');
+        }
+
+        // Chapter 1 Sorting Game Items List
+        const sortingItems = [
+            { name: "장난감 자동차", emoji: "🚗", type: "toy" },
+            { name: "바나나 껍질", emoji: "🍌", type: "trash" },
+            { name: "폭신폭신 인형", emoji: "🧸", type: "toy" },
+            { name: "구겨진 우유갑", emoji: "🥛", type: "trash" },
+            { name: "블록 쌓기 토이", emoji: "🧱", type: "toy" },
+            { name: "과자 껍질", emoji: "🗑️", type: "trash" }
+        ];
+        
+        let trainingStep = 0;
+        let trainingDone = false;
+        let isProcessingClassify = false; // Interact protection flag during transitions
+
+        function loadNextSortingItem() {
+            if (trainingStep >= sortingItems.length) {
+                trainingDone = true;
+                const trainingProgressBar = document.getElementById('trainingProgressBar');
+                const trainingProgressText = document.getElementById('trainingProgressText');
+                if (trainingProgressBar) trainingProgressBar.style.width = "100%";
+                if (trainingProgressText) trainingProgressText.innerText = "100% 완료! 똑똑해졌어요!";
+                
+                readText("와, 대단해요! 모든 물건 분류를 무사히 마쳤어요! 아리스가 덕분에 이제 똑똑하게 무엇이 장난감인지 스스로 알게 되었대요. 정말 수고하셨어요!");
+                
+                const nextBtn = document.getElementById('nextToStory2Btn');
+                if (nextBtn) {
+                    nextBtn.removeAttribute('disabled');
+                    nextBtn.className = "bg-sky-500 hover:bg-sky-600 text-white font-bold px-8 py-3 rounded-xl shadow-md hover:scale-105 active:scale-95 transition-all";
+                }
+                
+                const game1ItemEmoji = document.getElementById('game1ItemEmoji');
+                const game1ItemName = document.getElementById('game1ItemName');
+                if (game1ItemEmoji) game1ItemEmoji.innerText = "🧠✨";
+                if (game1ItemName) game1ItemName.innerText = "학습 완료! 아주 똑똑해요!";
+                return;
+            }
+
+            const currentObj = sortingItems[trainingStep];
+            const game1ItemEmoji = document.getElementById('game1ItemEmoji');
+            const game1ItemName = document.getElementById('game1ItemName');
+            if (game1ItemEmoji) game1ItemEmoji.innerText = currentObj.emoji;
+            if (game1ItemName) game1ItemName.innerText = currentObj.name;
+        }
+
+        function classifyItem(userAnswer) {
+            // Guard clause: Avoid double click crashes when out of array boundary during transitions
+            if (trainingDone || isProcessingClassify || trainingStep >= sortingItems.length) return;
+
+            isProcessingClassify = true; // Lock interactive classification buttons
+
+            const correctType = sortingItems[trainingStep].type;
+            const feedbackEl = document.getElementById('game1Feedback');
+            if (feedbackEl) {
+                feedbackEl.classList.remove('hidden', 'bg-emerald-100', 'text-emerald-800', 'bg-rose-100', 'text-rose-800');
+            }
+
+            if (userAnswer === correctType) {
+                if (feedbackEl) {
+                    feedbackEl.innerText = "정답이에요! 아리스가 열심히 배우고 있어요! 🌟";
+                    feedbackEl.classList.add('bg-emerald-100', 'text-emerald-800');
+                }
+                readText("참 잘했어요!");
+                trainingStep++;
+            } else {
+                if (feedbackEl) {
+                    feedbackEl.innerText = "아리스가 헷갈려해요! 한 번 더 생각해보세요! 💡";
+                    feedbackEl.classList.add('bg-rose-100', 'text-rose-800');
+                }
+                readText("조금 헷갈리나요? 다시 해봐요!");
+            }
+
+            const calculatedPercentage = Math.round((trainingStep / sortingItems.length) * 100);
+            const trainingProgressBar = document.getElementById('trainingProgressBar');
+            const trainingProgressText = document.getElementById('trainingProgressText');
+            if (trainingProgressBar) trainingProgressBar.style.width = `${calculatedPercentage}%`;
+            if (trainingProgressText) trainingProgressText.innerText = `${calculatedPercentage}% 가르쳐줌`;
+
+            setTimeout(() => {
+                if (feedbackEl) feedbackEl.classList.add('hidden');
+                isProcessingClassify = false; // Unlock classification buttons
+                loadNextSortingItem();
+            }, 1800);
+        }
+
+        loadNextSortingItem();
+
+        // Chapter 2 Image Selection Logic
+        let selectedAnimal = '';
+        let selectedItem = '';
+        let selectedBg = '';
+        let isGeneratingImage = false; // Thread lock flag
+
+        // Select cute cards
+        function selectArisCard(category, value, element) {
+            const parentRow = element.parentElement;
+            parentRow.querySelectorAll('.card-option').forEach(btn => {
+                btn.className = "card-option border-2 border-pink-100 bg-pink-50/50 hover:bg-pink-100 p-2 rounded-xl text-center font-bold text-sm transition-all focus:outline-none";
+            });
+
+            element.className = "card-option border-4 border-pink-500 bg-pink-200 text-pink-900 p-2 rounded-xl text-center font-bold text-sm scale-105 shadow-md transition-all focus:outline-none animate-pulse";
+
+            if (category === 'animal') selectedAnimal = value;
+            if (category === 'item') selectedItem = value;
+            if (category === 'bg') selectedBg = value;
+
+            readText(`${value}를 선택했어요!`);
+        }
+
+        // Exponential backoff robust fetch utility
+        async function fetchWithRetry(url, options, retries = 5, delay = 1000) {
+            for (let i = 0; i < retries; i++) {
+                try {
+                    const response = await fetch(url, options);
+                    if (response.ok) {
+                        return response;
+                    }
+                    // For client authentication errors (400, 401, 403, 404), do not retry (fail fast to fall back immediately)
+                    if (response.status >= 400 && response.status < 500) {
+                        throw new Error(`Client error: ${response.status}`);
+                    }
+                } catch (e) {
+                    if (e.message && e.message.startsWith("Client error")) {
+                        throw e;
+                    }
+                }
+                if (i < retries - 1) {
+                    await new Promise(resolve => setTimeout(resolve, delay));
+                    delay *= 2; // Exponential delay: 1s, 2s, 4s, 8s, 16s
+                }
+            }
+            throw new Error("API call failed after all retries");
+        }
+
+        // Google Gemini API Call for generating image
+        async function generateAIImage() {
+            if (isGeneratingImage) return; // Prevent overlapping generator requests
+
+            const resultContainer = document.getElementById('imageResultContainer');
+            const loadingEl = document.getElementById('imageLoading');
+            const displayEl = document.getElementById('imageDisplay');
+            const audioSuccess = document.getElementById('ttsImageSuccess');
+
+            let prompt = "";
+            const customText = document.getElementById('customImagePrompt').value.trim();
+
+            if (customText) {
+                prompt = `A super cute, whimsical, pastel-colored digital illustration for children. Subject: ${customText}. Warm lighting, friendly, 3d rendered clay style, happy vibe, high contrast. Suitable for educational use for children.`;
+            } else {
+                if (!selectedAnimal || !selectedItem || !selectedBg) {
+                    showModal("알림", "동물, 소품, 배경 카드를 모두 고르거나 아래 글을 써주세요!", "⚠️");
+                    return;
+                }
+                prompt = `A very cute, adorable digital art illustration of ${selectedAnimal} wearing ${selectedItem} standing in ${selectedBg}. Colorful, whimsical cartoon vector design, happy smile, bright colors, very warm and soft, 3d clay render style, child-friendly environment.`;
+            }
+
+            isGeneratingImage = true; // Set generate locks
+
+            resultContainer.classList.remove('hidden');
+            loadingEl.classList.remove('hidden');
+            displayEl.classList.add('hidden');
+            audioSuccess.classList.add('hidden');
+
+            readText("인공지능 화가 아리스가 상상하기 시작했습니다. 그림이 그려질 동안 잠시만 기다려 주세요!");
+
+            try {
+                const apiKey = "";
+                const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/imagen-4.0-generate-001:predict?key=${apiKey}`;
+                
+                const payload = {
+                    instances: { prompt: prompt },
+                    parameters: { sampleCount: 1 }
+                };
+
+                const response = await fetchWithRetry(apiUrl, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+
+                const result = await response.json();
+                
+                if (result.predictions && result.predictions.length > 0 && result.predictions[0].bytesBase64Encoded) {
+                    const generatedImg = document.getElementById('generatedImg');
+                    generatedImg.src = `data:image/png;base64,${result.predictions[0].bytesBase64Encoded}`;
+                    
+                    loadingEl.classList.add('hidden');
+                    displayEl.classList.remove('hidden');
+                    audioSuccess.classList.remove('hidden');
+
+                    readText("정말 멋진 그림이 완성되었어요! 우리가 카드를 골랐더니 인공지능이 이렇게 완벽한 그림을 만들어 주었답니다! 어때요? 마음에 드시나요?");
+
+                    const nextBtn = document.getElementById('nextToStory3Btn');
+                    if (nextBtn) {
+                        nextBtn.removeAttribute('disabled');
+                        nextBtn.className = "bg-pink-500 hover:bg-pink-600 text-white font-bold px-8 py-3 rounded-xl shadow-md hover:scale-105 active:scale-95 transition-all";
+                    }
+                } else {
+                    throw new Error("No image data");
+                }
+            } catch (error) {
+                console.warn("AI Image generation fell back to secure offline SVG:", error);
+                
+                loadingEl.classList.add('hidden');
+                displayEl.classList.remove('hidden');
+                audioSuccess.classList.remove('hidden');
+
+                // Fully offline-safe & firewalled school network proof SVG placeholder!
+                const safeSvg = `data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="400" height="400" viewBox="0 0 400 400"><rect width="100%" height="100%" fill="%23ffe3e3"/><circle cx="200" cy="180" r="70" fill="%23ffc0cb"/><circle cx="170" cy="160" r="10" fill="%23333"/><circle cx="230" cy="160" r="10" fill="%23333"/><path d="M180 210 Q200 230 220 210" stroke="%23333" stroke-width="5" fill="none"/><path d="M120 100 Q150 120 170 140" stroke="%23ffc0cb" stroke-width="12" fill="none" stroke-linecap="round"/><path d="M280 100 Q250 120 230 140" stroke="%23ffc0cb" stroke-width="12" fill="none" stroke-linecap="round"/><text x="50%" y="320" dominant-baseline="middle" text-anchor="middle" font-family="sans-serif" font-size="20" font-weight="bold" fill="%23fa5252">반짝반짝 아리스와 ${selectedAnimal || '동물'} 친구 🎨</text></svg>`;
+                
+                const generatedImg = document.getElementById('generatedImg');
+                if (generatedImg) {
+                    generatedImg.src = safeSvg;
+                }
+                
+                readText("아리스가 조금 쑥스러워해요! 대신 여러분을 위한 예쁜 임시 마법 카드를 완성해 보았어요!");
+                
+                const nextBtn = document.getElementById('nextToStory3Btn');
+                if (nextBtn) {
+                    nextBtn.removeAttribute('disabled');
+                    nextBtn.className = "bg-pink-500 hover:bg-pink-600 text-white font-bold px-8 py-3 rounded-xl shadow-md hover:scale-105 active:scale-95 transition-all";
+                }
+            } finally {
+                isGeneratingImage = false; // Reset image generate locks
+            }
+        }
+
+        // Chapter 3: Dialogue with Aris chatbot
+        let isProcessingChat = false; // API Request lock
+
+        async function sendChatMessage() {
+            const inputEl = document.getElementById('chatUserInput');
+            const messageText = inputEl.value.trim();
+            if (!messageText) return;
+
+            inputEl.value = "";
+            await processAndDisplayMessage(messageText);
+        }
+
+        async function sendQuickMessage(text) {
+            await processAndDisplayMessage(text);
+        }
+
+        async function processAndDisplayMessage(userText) {
+            if (isProcessingChat) return; // Ignore overlapping triggers
+
+            isProcessingChat = true; // Lock chatbot interactions
+
+            const chatArea = document.getElementById('chatMessageArea');
+
+            const userBubble = document.createElement('div');
+            userBubble.className = "flex gap-2.5 justify-end items-start";
+            userBubble.innerHTML = `
+                <div class="bg-violet-500 text-white p-3 rounded-2xl rounded-tl-none shadow-sm max-w-[80%] font-semibold font-sans">
+                    <p>${userText}</p>
+                </div>
+                <span class="text-3xl p-1 bg-violet-100 rounded-full">🧒</span>
+            `;
+            chatArea.appendChild(userBubble);
+            chatArea.scrollTop = chatArea.scrollHeight;
+
+            const botLoadingBubble = document.createElement('div');
+            botLoadingBubble.className = "flex gap-2.5 items-start bot-temp-loading";
+            botLoadingBubble.innerHTML = `
+                <span class="text-3xl p-1 bg-violet-100 rounded-full">🤖</span>
+                <div class="bg-white p-3 rounded-2xl rounded-tl-none shadow-sm max-w-[80%] border border-violet-100">
+                    <p class="text-sm font-bold text-violet-700 animate-pulse">아리스가 열심히 생각하고 있어요...</p>
+                </div>
+            `;
+            chatArea.appendChild(botLoadingBubble);
+            chatArea.scrollTop = chatArea.scrollHeight;
+
+            try {
+                const apiKey = ""; // Canvas framework key placeholder
+                const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-09-2025:generateContent?key=${apiKey}`;
+
+                const systemPrompt = `너는 발달장애 학생들의 다정하고 착한 인공지능 로봇 친구 '아리스'야.
+                                      질문에 답할 때 절대 어려운 용어를 쓰지 말고 초등학교 저학년도 이해할 수 있는 매우 쉬운 단어를 사용하여 1~2줄 이내로 대답해줘.
+                                      항상 이모지(😊, ✨, 🌈 등)를 많이 쓰고 다정하게 격려하는 말투를 써줘. 
+                                      존댓말을 쓰되 매우 부드럽고 따뜻하게 말해줘.`;
+
+                const payload = {
+                    contents: [{ parts: [{ text: userText }] }],
+                    systemInstruction: {
+                        parts: [{ text: systemPrompt }]
+                    }
+                };
+
+                const response = await fetchWithRetry(apiUrl, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+
+                const result = await response.json();
+                document.querySelectorAll('.bot-temp-loading').forEach(el => el.remove());
+
+                let botReply = "친구야! 네가 한 말이 정말 즐거워서 머릿속에서 예쁜 별들이 반짝여! ✨ 더 이야기해줄래?";
+                if (result.candidates && result.candidates[0]?.content?.parts?.[0]?.text) {
+                    botReply = result.candidates[0].content.parts[0].text;
+                }
+
+                const botBubble = document.createElement('div');
+                botBubble.className = "flex gap-2.5 items-start";
+                const uniqueId = 'bot-msg-' + Date.now();
+                botBubble.innerHTML = `
+                    <span class="text-3xl p-1 bg-violet-100 rounded-full">🤖</span>
+                    <div class="bg-white p-3 rounded-2xl rounded-tl-none shadow-sm max-w-[80%] border border-violet-100 space-y-2">
+                        <p id="${uniqueId}" class="text-base text-gray-800 font-medium leading-relaxed font-sans">${botReply}</p>
+                        <button onclick="readText(document.getElementById('${uniqueId}').innerText)" class="bg-violet-50 hover:bg-violet-100 text-violet-700 text-xs font-bold px-2.5 py-1 rounded-lg inline-flex items-center gap-1 transition-all">
+                            <i class="fas fa-volume-up"></i> 목소리 듣기
+                        </button>
+                    </div>
+                `;
+                chatArea.appendChild(botBubble);
+                chatArea.scrollTop = chatArea.scrollHeight;
+
+                readText(botReply);
+            } catch (error) {
+                console.error("Chatbot Error: ", error);
+                document.querySelectorAll('.bot-temp-loading').forEach(el => el.remove());
+
+                const fallbackAnswers = [
+                    "친구야! 네 말을 들으니 내 가슴이 두근두근 너무 기뻐요! 🥰 우리 같이 힘차게 공부해봐요!",
+                    "정말 좋은 이야기예요! 인공지능인 저도 친구 덕분에 따뜻한 마음을 배워가는 것 같아요. 고마워요! ✨",
+                    "우와, 그 말이 정말인가요? 너무 신기하고 재밌네요! 역시 제 최고의 인공지능 선생님이세요! 👍"
+                ];
+                const selectedFallback = fallbackAnswers[Math.floor(Math.random() * fallbackAnswers.length)];
+
+                const botBubble = document.createElement('div');
+                botBubble.className = "flex gap-2.5 items-start";
+                const uniqueId = 'bot-msg-fallback-' + Date.now();
+                botBubble.innerHTML = `
+                    <span class="text-3xl p-1 bg-violet-100 rounded-full">🤖</span>
+                    <div class="bg-white p-3 rounded-2xl rounded-tl-none shadow-sm max-w-[80%] border border-violet-100 space-y-2">
+                        <p id="${uniqueId}" class="text-base text-gray-800 font-medium leading-relaxed font-sans">${selectedFallback}</p>
+                        <button onclick="readText(document.getElementById('${uniqueId}').innerText)" class="bg-violet-50 hover:bg-violet-100 text-violet-700 text-xs font-bold px-2.5 py-1 rounded-lg inline-flex items-center gap-1 transition-all">
+                            <i class="fas fa-volume-up"></i> 목소리 듣기
+                        </button>
+                    </div>
+                `;
+                chatArea.appendChild(botBubble);
+                chatArea.scrollTop = chatArea.scrollHeight;
+                readText(selectedFallback);
+            } finally {
+                isProcessingChat = false; // Reset chatbot locks
+            }
+        }
+
+
+        // Drag and Drop & Click Card selection logic
+        function handleDragStart(event, answerText) {
+            event.dataTransfer.setData("text/plain", answerText);
+            event.dataTransfer.effectAllowed = "copy";
+        }
+
+        // Dropzone over and leave
+        function handleDragOver(event) {
+            event.preventDefault();
+            const dropzone = event.currentTarget;
+            dropzone.classList.add("drag-over");
+        }
+
+        function handleDragLeave(event) {
+            const dropzone = event.currentTarget;
+            dropzone.classList.remove("drag-over");
+        }
+
+        function handleDrop(event, inputId, dropzoneId) {
+            event.preventDefault();
+            const dropzone = document.getElementById(dropzoneId);
+            if (dropzone) dropzone.classList.remove("drag-over");
+
+            const answerText = event.dataTransfer.getData("text/plain");
+            if (answerText) {
+                const inputElement = document.getElementById(inputId);
+                if (inputElement) inputElement.value = answerText;
+                
+                if (dropzone) {
+                    highlightSelectedCardInGroup(dropzone.previousElementSibling, answerText);
+                    dropzone.classList.add("ring-4", "ring-indigo-300");
+                    setTimeout(() => dropzone.classList.remove("ring-4", "ring-indigo-300"), 800);
+                }
+            }
+        }
+
+        // Click or tap directly sets the answer
+        function selectSurveyCard(inputId, answerText, cardElement) {
+            const inputElement = document.getElementById(inputId);
+            if (inputElement) inputElement.value = answerText;
+
+            const parentGroup = cardElement.parentElement;
+            const cards = parentGroup.querySelectorAll("[draggable='true']");
+            cards.forEach(card => card.classList.remove("card-selected"));
+            cardElement.classList.add("card-selected");
+
+            cardElement.classList.add("scale-95");
+            setTimeout(() => cardElement.classList.remove("scale-95"), 150);
+        }
+
+        function highlightSelectedCardInGroup(parentGroup, text) {
+            if (!parentGroup) return;
+            const cards = parentGroup.querySelectorAll("[draggable='true']");
+            cards.forEach(card => {
+                const cardText = card.getAttribute("onclick");
+                if (cardText && cardText.includes(text)) {
+                    card.classList.add("card-selected");
+                } else {
+                    card.classList.remove("card-selected");
+                }
+            });
+        }
+
+        // Load credentials on startup (using safeStorage to avoid security errors)
+        window.addEventListener('load', () => {
+            const savedUrl = safeStorage.getItem('googleAppsScriptUrl');
+            const scriptUrlEl = document.getElementById('apps-script-url');
+            if (savedUrl) {
+                if (scriptUrlEl) scriptUrlEl.value = savedUrl;
+            } else {
+                // Set Default Apps Script Web App URL if not exist in localStorage
+                if (scriptUrlEl) scriptUrlEl.value = defaultAppsScriptUrl;
+                safeStorage.setItem('googleAppsScriptUrl', defaultAppsScriptUrl);
+            }
+        });
+
+        // 1. Accessibility Font Sizer with global CSS class scaling to work perfectly with Tailwind
+        function changeFontSize(size) {
+            const body = document.body;
+            const btnNormal = document.getElementById('btn-font-normal');
+            const btnLarge = document.getElementById('btn-font-large');
+
+            if (size === 'large') {
+                body.classList.add('large-font');
+                if (btnLarge && btnNormal) {
+                    btnLarge.className = "px-3 py-1 text-xs font-bold rounded-full bg-indigo-600 text-white transition-all cursor-pointer";
+                    btnNormal.className = "px-3 py-1 text-xs font-bold rounded-full bg-white text-gray-700 hover:bg-gray-100 transition-all cursor-pointer";
+                }
+                readText("글자 크기를 크게 바꿨습니다.");
+            } else {
+                body.classList.remove('large-font');
+                if (btnLarge && btnNormal) {
+                    btnNormal.className = "px-3 py-1 text-xs font-bold rounded-full bg-indigo-600 text-white transition-all cursor-pointer";
+                    btnLarge.className = "px-3 py-1 text-xs font-bold rounded-full bg-white text-gray-700 hover:bg-gray-100 transition-all cursor-pointer";
+                }
+                readText("글자 크기를 보통으로 바꿨습니다.");
+            }
+        }
+
+        // 2. Speech Output (TTS) for Questions (Optimized to use the same premium natural AI voice)
+        function readQuestion(elementId) {
+            const textElement = document.getElementById(elementId);
+            if (textElement) {
+                let text = textElement.textContent.trim();
+                text = text.replace(/[💬🎨🎵]/g, ''); // Filter cute emojis for clear pronunciation
+                
+                // Call unified premium speech synthesizer
+                speakNaturalText(text, 0.88, 1.05);
+            } else {
+                showModal('📢 알림', '죄송합니다. 이 브라우저에서는 음성 안내 기능이 작동하지 않습니다.', '⚠️');
+            }
+        }
+
+        // 3. Voice Input (STT) Speech Recognition
+        function startSTT(inputId, btnId) {
+            const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+            
+            if (!SpeechRecognition) {
+                showModal('📢 알림', '죄송합니다. 크롬 브라우저를 이용하셔야 마이크 음성 입력 기능이 정상적으로 지원됩니다.', '⚠️');
+                return;
+            }
+
+            const btn = document.getElementById(btnId);
+            const input = document.getElementById(inputId);
+
+            if (currentRecognition) {
+                currentRecognition.abort();
+                if (currentActiveBtnId === btnId) {
+                    currentRecognition = null;
+                    currentActiveBtnId = null;
+                    return;
+                }
+            }
+
+            const recognition = new SpeechRecognition();
+            recognition.lang = 'ko-KR';
+            recognition.interimResults = false;
+            recognition.maxAlternatives = 1;
+
+            currentRecognition = recognition;
+            currentActiveBtnId = btnId;
+
+            if (btn) {
+                btn.classList.remove('bg-blue-50', 'bg-pink-50', 'bg-emerald-50', 'text-blue-700', 'text-pink-700', 'text-emerald-700');
+                btn.classList.add('bg-red-500', 'text-white', 'animate-pulse');
+                btn.innerHTML = '🎙️ 친구의 예쁜 말 듣고 있어요... (한번 더 누르면 꺼져요)';
+            }
+
+            recognition.onresult = function(event) {
+                const speechResult = event.results[0][0].transcript;
+                if (input) {
+                    if (input.value.trim()) {
+                        input.value = input.value.trim() + " " + speechResult;
+                    } else {
+                        input.value = speechResult;
+                    }
+                }
+            };
+
+            recognition.onerror = function(event) {
+                if (event.error === 'aborted') {
+                    console.log("음성 인식 정상 취소/중지됨");
+                    return;
+                }
+                
+                console.error("음성인식 에러 발생: ", event.error);
+                if (event.error === 'not-allowed') {
+                    showModal('마이크 에러', '브라우저 마이크 접근 권한이 필요합니다. 설정에서 허용해 주세요.', '🎤');
+                }
+            };
+
+            recognition.onend = function() {
+                if (btn) {
+                    btn.classList.remove('bg-red-500', 'text-white', 'animate-pulse');
+                    
+                    if (btnId === 'btn-stt-q1') {
+                        btn.classList.add('bg-blue-50', 'text-blue-700');
+                    } else if (btnId === 'btn-stt-q2') {
+                        btn.classList.add('bg-pink-50', 'text-pink-700');
+                    } else if (btnId === 'btn-stt-q3') {
+                        btn.classList.add('bg-emerald-50', 'text-emerald-700');
+                    }
+                    btn.innerHTML = '🎙️ 목소리로 답하기 (말로 입력)';
+                }
+
+                if (currentRecognition === recognition) {
+                    currentRecognition = null;
+                    currentActiveBtnId = null;
+                }
+            };
+
+            try {
+                recognition.start();
+            } catch (err) {
+                console.error("음성인식 시작 오류:", err);
+            }
+        }
+
+        // 4. Custom Dialog modal (alert() alternative)
+        function showModal(title, message, icon = '🎉') {
+            const mTitle = document.getElementById('modal-title');
+            const mMessage = document.getElementById('modal-message');
+            const mIcon = document.getElementById('modal-icon');
+            if (mTitle) mTitle.textContent = title;
+            if (mMessage) mMessage.textContent = message;
+            if (mIcon) mIcon.textContent = icon;
+            
+            const modal = document.getElementById('custom-modal');
+            if (modal) modal.classList.remove('hidden');
+        }
+
+        function closeModal() {
+            const modal = document.getElementById('custom-modal');
+            if (modal) modal.classList.add('hidden');
+        }
+
+        // 5. Submit survey form (Local test / Google Sheet live sync)
+        async function submitForm(event) {
+            event.preventDefault();
+
+            const studentNameVal = document.getElementById('student-name') ? document.getElementById('student-name').value.trim() : "";
+            const studentName = studentNameVal || '익명의 학생';
+            const q1Value = document.getElementById('q1-input') ? document.getElementById('q1-input').value.trim() : "";
+            const q2Value = document.getElementById('q2-input') ? document.getElementById('q2-input').value.trim() : "";
+            const q3Value = document.getElementById('q3-input') ? document.getElementById('q3-input').value.trim() : "";
+
+            const formData = {
+                studentName: studentName,
+                q1: q1Value,
+                q2: q2Value,
+                q3: q3Value
+            };
+
+            const submitBtn = document.getElementById('btn-submit');
+            if (submitBtn) {
+                submitBtn.disabled = true;
+                submitBtn.innerText = "⏳ 정성스럽게 보내고 있습니다...";
+            }
+
+            // Retrieve saved script URL or fall back to default URL
+            const scriptUrl = safeStorage.getItem('googleAppsScriptUrl') || defaultAppsScriptUrl;
+
+            try {
+                const response = await fetch(scriptUrl, {
+                    method: 'POST',
+                    mode: 'no-cors',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(formData)
+                });
+
+                showModal(
+                    '성공적으로 수집 완료! ✨', 
+                    `멋진 상상을 들려주어서 고마워요, ${studentName} 친구! 작성한 상상이 구글 시트에 잘 보관되었습니다.`, 
+                    '💖'
+                );
+                const surveyForm = document.getElementById('survey-form');
+                if (surveyForm) surveyForm.reset();
+                document.querySelectorAll("[draggable='true']").forEach(card => card.classList.remove('card-selected'));
+            } catch (error) {
+                console.error("전송 에러: ", error);
+                showModal(
+                    '오류 발생', 
+                    '구글 시트에 자료를 보내는 중 연결 에러가 발생했습니다. 설정 링크를 다시 점검해 주세요.', 
+                    '❌'
+                );
+            } finally {
+                if (submitBtn) {
+                    submitBtn.disabled = false;
+                    submitBtn.innerText = "💌 상상 설문지 제출하기! (꾹 누르세요)";
+                }
+            }
+        }
+
+        // 6. Teacher Settings Workspace
+        function toggleTeacherSettings() {
+            const content = document.getElementById('teacher-settings-content');
+            const arrow = document.getElementById('settings-arrow');
+            if (content && arrow) {
+                if (content.classList.contains('hidden')) {
+                    content.classList.remove('hidden');
+                    arrow.textContent = '▲';
+                } else {
+                    content.classList.add('hidden');
+                    arrow.textContent = '▼';
+                }
+            }
+        }
+
+        // Save custom settings
+        function saveSettings() {
+            const urlInput = document.getElementById('apps-script-url') ? document.getElementById('apps-script-url').value.trim() : "";
+            if (urlInput) {
+                safeStorage.setItem('googleAppsScriptUrl', urlInput);
+                showModal('설정 성공', '구글 앱스 스크립트 주소가 브라우저에 안전하게 보관되었습니다.', '💾');
+            } else {
+                showModal('알림', '구글 앱스 스크립트 웹 앱 주소를 정확히 넣어주세요.', '🔍');
+            }
+        }
+
+        // Restore to default Web App
+        function clearSettings() {
+            safeStorage.removeItem('googleAppsScriptUrl');
+            const scriptUrlEl = document.getElementById('apps-script-url');
+            if (scriptUrlEl) scriptUrlEl.value = defaultAppsScriptUrl;
+            safeStorage.setItem('googleAppsScriptUrl', defaultAppsScriptUrl);
+            showModal('초기화 완료', '저장되었던 정보가 기본 구글 웹앱 주소로 초기화되었습니다.', '🗑️');
+        }
+
+        function copyScriptCode() {
+            const codeSnippet = document.getElementById('code-snippet');
+            const codeText = codeSnippet ? codeSnippet.textContent : "";
+            
+            const tempTextArea = document.createElement('textarea');
+            tempTextArea.value = codeText;
+            document.body.appendChild(tempTextArea);
+            tempTextArea.select();
+            
+            try {
+                const successful = document.execCommand('copy');
+                if (successful) {
+                    showModal('복사 완료', '스프레드시트에 바로 붙여넣기 할 수 있게끔 연동 코드가 복사되었습니다! 📋', '📑');
+                } else {
+                    showModal('복사 실패', '브라우저 보안으로 인해 자동 복사를 하지 못했습니다. 코드를 직접 선택해 복사해 주세요.', '⚠️');
+                }
+            } catch (err) {
+                console.error("복사 실패 에러: ", err);
+            }
+            
+            document.body.removeChild(tempTextArea);
+        }
+    </script>
+</body>
+</html>
